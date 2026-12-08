@@ -566,29 +566,29 @@ test_that(
   "bspt_pruner works with grouped_cols_w_diffs risk difference columns",
   {
 
-  adsl <- create_colspan_var(
-  ex_adsl,
-  non_active_grp = "B: Placebo",
-  non_active_grp_span_lbl = " ",
-  active_grp_span_lbl = "Active Study Agent",
-  colspan_var = "colspan_trt",
-  trt_var = "ARM"
-)
+    adsl <- create_colspan_var(
+      ex_adsl,
+      non_active_grp = "B: Placebo",
+      non_active_grp_span_lbl = " ",
+      active_grp_span_lbl = "Active Study Agent",
+      colspan_var = "colspan_trt",
+      trt_var = "ARM"
+    )
 
-map <- create_colspan_map(
-  adsl,
-  non_active_grp = "B: Placebo",
-  non_active_grp_span_lbl = " ",
-  active_grp_span_lbl = "Active Study Agent",
-  colspan_var = "colspan_trt",
-  trt_var = "ARM"
-)
+    map <- create_colspan_map(
+      adsl,
+      non_active_grp = "B: Placebo",
+      non_active_grp_span_lbl = " ",
+      active_grp_span_lbl = "Active Study Agent",
+      colspan_var = "colspan_trt",
+      trt_var = "ARM"
+    )
 
-adae <- merge(
-  ex_adae,
-  adsl[, c("USUBJID", "colspan_trt")],
-  by = "USUBJID"
-)
+    adae <- merge(
+      ex_adae,
+      adsl[, c("USUBJID", "colspan_trt")],
+      by = "USUBJID"
+    )
 
     lyt <- basic_table(show_colcounts = TRUE) |>
       grouped_cols_w_diffs(
@@ -623,4 +623,3 @@ adae <- merge(
     )
   }
 )
-

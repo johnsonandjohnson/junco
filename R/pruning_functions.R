@@ -338,11 +338,11 @@ bspt_pruner <- function(
     colpaths <- col_paths(tt)
     # identify non relative risk columns
 
-cp_nonrelrisk <- vapply(
-  colpaths,
-  function(pth) !is_risk_col(pth),
-  TRUE
-)
+    cp_nonrelrisk <- vapply(
+      colpaths,
+      function(pth) !is_risk_col(pth),
+      TRUE
+    )
 
     ## only continue if at least one non relative risk column selected
     if (any(cp_nonrelrisk)) {
@@ -383,11 +383,11 @@ cp_nonrelrisk <- vapply(
         # get control group from all columns tt (in case the columns selected would not include the control
         # group)
         colpaths0 <- col_paths(subset_cols(tt_all_cols, c(control)))
-          cp0_nonrelrisk <- vapply(
-            colpaths0,
-            function(pth) !is_risk_col(pth),
-            FUN.VALUE = TRUE
-          )
+        cp0_nonrelrisk <- vapply(
+          colpaths0,
+          function(pth) !is_risk_col(pth),
+          FUN.VALUE = TRUE
+        )
         colpaths0 <- colpaths0[cp0_nonrelrisk]
 
         if (length(colpaths0) != 1) {
