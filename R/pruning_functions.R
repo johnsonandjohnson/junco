@@ -150,12 +150,11 @@ count_pruner <- function(count = 0, cat_include = NULL, cat_exclude = NULL, cols
     # identify non relative risk columns as in rrisk columns first element is not a count, but diff percentage with
     # small total columns and count > 0 (eg count = 1, n per group = 10), you can run into count1 = 1, countpbo =
     # 0, diffpct = 10, this row should not be considered though
+
     cp_nonrelrisk <- vapply(
       colpaths,
-      function(pth) {
-        !any(grepl("rrisk", tolower(pth)))
-      },
-      FUN.VALUE = TRUE
+      function(pth) !is_risk_col(pth),
+       TRUE
     )
 
     ## only continue if at least one non relative risk column selected
@@ -338,13 +337,12 @@ bspt_pruner <- function(
 
     colpaths <- col_paths(tt)
     # identify non relative risk columns
-    cp_nonrelrisk <- vapply(
-      colpaths,
-      function(pth) {
-        !any(grepl("rrisk", tolower(pth)))
-      },
-      FUN.VALUE = TRUE
-    )
+
+cp_nonrelrisk <- vapply(
+  colpaths,
+  function(pth) !is_risk_col(pth),
+  TRUE
+)
 
     ## only continue if at least one non relative risk column selected
     if (any(cp_nonrelrisk)) {
@@ -385,13 +383,11 @@ bspt_pruner <- function(
         # get control group from all columns tt (in case the columns selected would not include the control
         # group)
         colpaths0 <- col_paths(subset_cols(tt_all_cols, c(control)))
-        cp0_nonrelrisk <- vapply(
-          colpaths0,
-          function(pth) {
-            !any(grepl("rrisk", tolower(pth)))
-          },
-          FUN.VALUE = TRUE
-        )
+          cp0_nonrelrisk <- vapply(
+            colpaths0,
+            function(pth) !is_risk_col(pth),
+            FUN.VALUE = TRUE
+          )
         colpaths0 <- colpaths0[cp0_nonrelrisk]
 
         if (length(colpaths0) != 1) {
@@ -457,6 +453,10 @@ bspt_pruner <- function(
 
 lst_slicer <- function(lst, ind, type) {
   vapply(lst, `[[`, i = ind, type)
+}
+
+is_risk_col <- function(pth) {
+  any(grepl("rrisk|risk difference", tolower(pth)))
 }
 
 #' @name remove_rows
