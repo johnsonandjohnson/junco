@@ -154,7 +154,7 @@ count_pruner <- function(count = 0, cat_include = NULL, cat_exclude = NULL, cols
     cp_nonrelrisk <- vapply(
       colpaths,
       function(pth) !is_risk_col(pth),
-       TRUE
+      TRUE
     )
 
     ## only continue if at least one non relative risk column selected
