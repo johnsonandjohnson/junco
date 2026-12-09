@@ -560,3 +560,66 @@ testthat::test_that("check that when spancols=TRUE is used then we have expected
 
   testthat::expect_equal(result, expected)
 })
+
+
+test_that(
+  "bspt_pruner works with grouped_cols_w_diffs risk difference columns",
+  {
+
+    adsl <- create_colspan_var(
+      ex_adsl,
+      non_active_grp = "B: Placebo",
+      non_active_grp_span_lbl = " ",
+      active_grp_span_lbl = "Active Study Agent",
+      colspan_var = "colspan_trt",
+      trt_var = "ARM"
+    )
+
+    map <- create_colspan_map(
+      adsl,
+      non_active_grp = "B: Placebo",
+      non_active_grp_span_lbl = " ",
+      active_grp_span_lbl = "Active Study Agent",
+      colspan_var = "colspan_trt",
+      trt_var = "ARM"
+    )
+
+    adae <- merge(
+      ex_adae,
+      adsl[, c("USUBJID", "colspan_trt")],
+      by = "USUBJID"
+    )
+
+    lyt <- basic_table(show_colcounts = TRUE) |>
+      grouped_cols_w_diffs(
+        map,
+        diffs_label = "Risk Difference (%) (95% CI)"
+      ) |>
+      analyze(
+        "AEDECOD",
+        afun = a_freq_j,
+        extra_args = list(
+          denom = "n_altdf",
+          riskdiff = TRUE,
+          method = "wald",
+          .stats = "count_unique_fraction"
+        )
+      )
+
+    tbl <- build_table(
+      lyt,
+      adae,
+      alt_counts_df = adsl
+    )
+
+    expect_no_error(
+      safe_prune_table(
+        tbl,
+        bspt_pruner(
+          fraction = 0.05,
+          cols = NULL
+        )
+      )
+    )
+  }
+)
