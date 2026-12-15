@@ -1,16 +1,13 @@
 # junco 0.1.7009
 
-### Fixed
-- CRITICAL: hotfixed `a_maxlev()` to return 0 instead of `-` when `alt_counts_df` provides a known denominator but the analysis dataset has no records for a treatment group (#538).
-
 ### Added
 - Added unstratified `wald` and `waldcc` relative risk methods to `s_relative_risk()`
   and the shared `prop_ratio_wald()` estimator (#533).
 
 ### Changed
+- Refactored `s_freq_j()` so that `alt_df`, `parent_df`, `.df_row`, and `.N_col` are genuinely optional, added argument validation, and improved documentation (#439).
 - Changed `prop_ratio_cmh()` to accept a prepared contingency table (`tbl`).
 - Removed `extrablankline = TRUE` usage from vignettes and tests as part of deprecation (#374, #344).
-- Improved `export_TLG_as_docx()` runtime and addressed "memory allocation" error when exporting large listings (e.g. 750+ pages)
 
 ## [0.1.7] - 2026-10-15 (CRAN release)
 
