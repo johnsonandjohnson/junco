@@ -63,6 +63,10 @@ safe_prune_table <- function(
 #' @param  cols    (`character`)\cr column path (character or integer (column indices))
 #' @param  cat_include     (`character`)\cr Category to be considered for pruning
 #' @param  cat_exclude (`character`)\cr Category to be excluded from pruning
+#' @param  risk_col_paths (`character`)\cr One or more column path strings that identify
+#' risk-difference columns to exclude from count/percentage processing. Each string is
+#' matched against any element of a column's path using exact equality. When `NULL`
+#' (default), detection falls back to the built-in pattern match in `is_risk_col()`.
 #' @export
 #'
 #' @examples
@@ -117,7 +121,7 @@ safe_prune_table <- function(
 #' @rdname count_pruner
 #' @returns  Function that can be utilized as pruning function in prune_table.
 #'
-count_pruner <- function(count = 0, cat_include = NULL, cat_exclude = NULL, cols = c("TRT01A")) {
+count_pruner <- function(count = 0, cat_include = NULL, cat_exclude = NULL, cols = c("TRT01A"), risk_col_paths = NULL) {
   colpaths <- NULL
 
   function(tt) {
@@ -153,7 +157,7 @@ count_pruner <- function(count = 0, cat_include = NULL, cat_exclude = NULL, cols
 
     cp_nonrelrisk <- vapply(
       colpaths,
-      function(pth) !is_risk_col(pth),
+      function(pth) !is_risk_col(pth, risk_col_paths),
       FUN.VALUE = TRUE
     )
 
@@ -214,6 +218,10 @@ count_pruner <- function(count = 0, cat_include = NULL, cat_exclude = NULL, cols
 #' @param  only_more_often    (`logical`)\cr TRUE: Only consider when column pct is more often
 #' than control. FALSE: Also select a row where column pct is less often than
 #' control and abs(diff) above threshold
+#' @param  risk_col_paths (`character`)\cr One or more column path strings that identify
+#' risk-difference columns to exclude from count/percentage processing. Each string is
+#' matched against any element of a column's path using exact equality. When `NULL`
+#' (default), detection falls back to the built-in pattern match in `is_risk_col()`.
 #'
 #' @export
 #'
@@ -299,7 +307,8 @@ bspt_pruner <- function(
   control = NULL,
   diff_from_control = NULL,
   only_more_often = TRUE,
-  cols = c("TRT01A")) {
+  cols = c("TRT01A"),
+  risk_col_paths = NULL) {
   if (is.null(fraction) && is.null(diff_from_control)) {
     stop("At least one of fraction or diff_from_control must be non-NULL.")
   }
@@ -340,7 +349,7 @@ bspt_pruner <- function(
 
     cp_nonrelrisk <- vapply(
       colpaths,
-      function(pth) !is_risk_col(pth),
+      function(pth) !is_risk_col(pth, risk_col_paths),
       FUN.VALUE = TRUE
     )
 
@@ -385,7 +394,7 @@ bspt_pruner <- function(
         colpaths0 <- col_paths(subset_cols(tt_all_cols, c(control)))
         cp0_nonrelrisk <- vapply(
           colpaths0,
-          function(pth) !is_risk_col(pth),
+          function(pth) !is_risk_col(pth, risk_col_paths),
           FUN.VALUE = TRUE
         )
         colpaths0 <- colpaths0[cp0_nonrelrisk]
@@ -455,7 +464,10 @@ lst_slicer <- function(lst, ind, type) {
   vapply(lst, `[[`, i = ind, type)
 }
 
-is_risk_col <- function(pth) {
+is_risk_col <- function(pth, risk_col_paths = NULL) {
+  if (!is.null(risk_col_paths) && length(risk_col_paths) > 0) {
+    return(any(pth %in% risk_col_paths))
+  }
   any(grepl("rrisk|risk difference", tolower(pth)))
 }
 
