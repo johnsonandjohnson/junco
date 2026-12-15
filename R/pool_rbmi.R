@@ -1,23 +1,29 @@
 #' Pool analysis results obtained from the imputed datasets
 #'
-#' @details This has been forked from the `rbmi` package, mainly to support in
-#' addition the pooling of variance estimates. See pool() for more details.
+#' @description `r lifecycle::badge('experimental')`
 #'
-#' @param results an analysis object created by analyse().
+#' This function has been forked from [rbmi::pool()] and extends its
+#' functionality to support pooling of additional variance and degrees-of-freedom
+#' components.
 #'
+#' This function can only be used if the analysis was performed using
+#' [rbmi_ancova()] or [rbmi_mmrm()]. Otherwise, use [rbmi::pool()].
+#'
+#' @param results an analysis object created by [rbmi::analyse()] with
+#'   analysis function [rbmi_ancova()] or [rbmi_mmrm()].
 #' @param conf.level confidence level of the returned confidence interval.
-#' Must be a single number between 0 and 1. Default is 0.95.
-#'
+#'   Must be a single number between 0 and 1. Default is 0.95.
 #' @param alternative a character string specifying the alternative hypothesis,
-#' must be one of `"two.sided"` (default), `"greater"` or `"less"`.
-#'
+#'   must be one of `"two.sided"` (default), `"greater"` or `"less"`.
 #' @param type a character string of either `"percentile"` (default) or
-#' `"normal"`. Determines what method should be used to calculate the bootstrap
-#' confidence intervals. See details.
-#' Only used if `method_condmean(type = "bootstrap")` was specified
-#' in the original call to draws().
+#'  `"normal"`. Determines what method should be used to calculate the bootstrap
+#'  confidence intervals. See details.
+#'  Only used if `method_condmean(type = "bootstrap")` was specified in the
+#'  original call to draws().
 #'
-#' @returns A list of class `pool`.
+#' @returns An object of class `pool_vardf`.
+#'
+#' @seealso [rbmi_ancova()], [rbmi_mmrm()]
 #'
 #' @export
 rbmi_pool <- function(
@@ -26,6 +32,12 @@ rbmi_pool <- function(
   alternative = c("two.sided", "less", "greater"),
   type = c("percentile", "normal")
 ) {
+  checkmate::assert_class(results, "analysis")
+  checkmate::assert_string(results$fun_name, min.chars = 1L)
+  checkmate::assert_true(
+    grepl("^(junco:{2,3})?rbmi_(ancova|mmrm)$", results$fun_name)
+  )
+
   rbmi::validate(results)
 
   alternative <- match.arg(alternative)
@@ -57,7 +69,7 @@ rbmi_pool <- function(
     N = length(results$results),
     method = method
   )
-  class(ret) <- "pool"
+  class(ret) <- "pool_vardf"
   return(ret)
 }
 

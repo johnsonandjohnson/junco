@@ -1,16 +1,26 @@
 # junco 0.1.7009
 
 ### Fixed
-- CRITICAL: hotfixed `a_maxlev()` to return 0 instead of `-` when `alt_counts_df` provides a known denominator but the analysis dataset has no records for a treatment group (#538).
+- CRITICAL: hotfixed `a_maxlev()` to return 0 instead of `-` when `alt_counts_df`
+  provides a known denominator but the analysis dataset has no records for a
+  treatment group (#538).
 
 ### Added
 - Added unstratified `wald` and `waldcc` relative risk methods to `s_relative_risk()`
   and the shared `prop_ratio_wald()` estimator (#533).
 
 ### Changed
+- Renamed `h_tidy_pool()` to `h_tidy_pool_vardf()`.
+- Renamed `tidy.pool()` to `tidy.pool_vardf()` (handles objects of class
+  `pool_vardf`) and added new `tidy.pool()` (handles objects of class `pool`).
+- `rbmi_pool()` now returns an object of class `pool_vardf` (previously `pool`)
+  and handles only the results of analyses performed using `rbmi_ancova()` or 
+  `rbmi_mmrm()`.
 - Changed `prop_ratio_cmh()` to accept a prepared contingency table (`tbl`).
-- Removed `extrablankline = TRUE` usage from vignettes and tests as part of deprecation (#374, #344).
-- Improved `export_TLG_as_docx()` runtime and addressed "memory allocation" error when exporting large listings (e.g. 750+ pages)
+- Removed `extrablankline = TRUE` usage from vignettes and tests as part of
+  deprecation (#374, #344).
+- Improved `export_TLG_as_docx()` runtime and addressed "memory allocation"
+  error when exporting large listings (e.g. 750+ pages)
 
 ## [0.1.7] - 2026-10-15 (CRAN release)
 

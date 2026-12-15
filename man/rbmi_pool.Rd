@@ -12,7 +12,8 @@ rbmi_pool(
 )
 }
 \arguments{
-\item{results}{an analysis object created by analyse().}
+\item{results}{an analysis object created by \code{\link[rbmi:analyse]{rbmi::analyse()}} with
+analysis function \code{\link[=rbmi_ancova]{rbmi_ancova()}} or \code{\link[=rbmi_mmrm]{rbmi_mmrm()}}.}
 
 \item{conf.level}{confidence level of the returned confidence interval.
 Must be a single number between 0 and 1. Default is 0.95.}
@@ -23,16 +24,22 @@ must be one of \code{"two.sided"} (default), \code{"greater"} or \code{"less"}.}
 \item{type}{a character string of either \code{"percentile"} (default) or
 \code{"normal"}. Determines what method should be used to calculate the bootstrap
 confidence intervals. See details.
-Only used if \code{method_condmean(type = "bootstrap")} was specified
-in the original call to draws().}
+Only used if \code{method_condmean(type = "bootstrap")} was specified in the
+original call to draws().}
 }
 \value{
-A list of class \code{pool}.
+An object of class \code{pool_vardf}.
 }
 \description{
-Pool analysis results obtained from the imputed datasets
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+
+This function has been forked from \code{\link[rbmi:pool]{rbmi::pool()}} and extends its
+functionality to support pooling of additional variance and degrees-of-freedom
+components.
+
+This function can only be used if the analysis was performed using
+\code{\link[=rbmi_ancova]{rbmi_ancova()}} or \code{\link[=rbmi_mmrm]{rbmi_mmrm()}}. Otherwise, use \code{\link[rbmi:pool]{rbmi::pool()}}.
 }
-\details{
-This has been forked from the \code{rbmi} package, mainly to support in
-addition the pooling of variance estimates. See pool() for more details.
+\seealso{
+\code{\link[=rbmi_ancova]{rbmi_ancova()}}, \code{\link[=rbmi_mmrm]{rbmi_mmrm()}}
 }
