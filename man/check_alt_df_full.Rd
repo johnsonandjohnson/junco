@@ -10,3 +10,4 @@ check_alt_df_full(argument, values, .alt_df_full)
 For example, in \code{a_patyrs_j()}, if \code{source} is \code{"alt_df"}, we need to check
 if \code{.alt_df_full} is \code{NULL}.
 }
+\keyword{internal}

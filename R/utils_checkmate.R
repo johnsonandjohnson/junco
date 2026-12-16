@@ -4,6 +4,7 @@
 #' For example, in `a_patyrs_j()`, if `source` is `"alt_df"`, we need to check
 #' if `.alt_df_full` is `NULL`.
 #'
+#' @keywords internal
 check_alt_df_full <- function(argument, values, .alt_df_full) {
   if (!argument %in% values || !is.null(.alt_df_full)) {
     return(invisible())
@@ -110,7 +111,8 @@ assert_rbmi_pool_df <- function(df) {
 
   if (nrow(matched) != nrow(contrast_visit_gr2)) {
     stop(
-      "Every `group_level_2` in 'contrast' rows must have a matching 'lsm' row with the same (`visit`, `group_level_1`).",
+      "Every `group_level_2` in 'contrast' rows must have a matching 'lsm' row",
+      " with the same (`visit`, `group_level_1`).",
       call. = FALSE
     )
   }

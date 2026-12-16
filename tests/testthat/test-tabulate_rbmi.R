@@ -70,7 +70,7 @@ rbmi_test_data_ancova <- structure(
     N = 20L,
     method = "rubin"
   ),
-  class = "pool"
+  class = "pool_vardf"
 )
 
 rbmi_test_data_mmrm <- structure(
@@ -131,13 +131,13 @@ rbmi_test_data_mmrm <- structure(
     N = 20L,
     method = "rubin"
   ),
-  class = "pool"
+  class = "pool_vardf"
 )
 
-# h_tidy_pool ----
+# h_tidy_pool_vardf ----
 
-test_that("h_tidy_pool is produced correctly for ANCOVA case", {
-  result <- h_tidy_pool(
+test_that("h_tidy_pool_vardf is produced correctly for ANCOVA case", {
+  result <- h_tidy_pool_vardf(
     rbmi_test_data_ancova$pars[1:4],
     visit_name = "4",
     group_names = c("A", "B")
@@ -161,8 +161,8 @@ test_that("h_tidy_pool is produced correctly for ANCOVA case", {
   expect_identical(result, expected, tolerance = 0.000001)
 })
 
-test_that("h_tidy_pool is produced correctly for MMRM case", {
-  result <- h_tidy_pool(
+test_that("h_tidy_pool_vardf is produced correctly for MMRM case", {
+  result <- h_tidy_pool_vardf(
     rbmi_test_data_mmrm$pars,
     visit_name = "4",
     group_names = c("A", "B", "C")
@@ -172,9 +172,9 @@ test_that("h_tidy_pool is produced correctly for MMRM case", {
   expect_equal(result$df, c(NA, 10, 12))
 })
 
-# tidy.pool ----
+# tidy.pool_vardf ----
 
-test_that("tidy.pool is produced correctly for ANCOVA case", {
+test_that("tidy.pool_vardf is produced correctly for ANCOVA case", {
   result <- broom::tidy(rbmi_test_data_ancova, visits = c("4", "5"))
 
   expected <- data.frame(
@@ -217,7 +217,7 @@ test_that("tidy.pool is produced correctly for ANCOVA case", {
   expect_identical(result, expected, tolerance = 0.000001)
 })
 
-test_that("tidy.pool is produced correctly for MMRM case", {
+test_that("tidy.pool_vardf is produced correctly for MMRM case", {
   result <- broom::tidy(rbmi_test_data_mmrm, visits = "4")
 
   checkmate::expect_data_frame(result, nrows = 3)
