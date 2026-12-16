@@ -2,12 +2,15 @@
 % Please edit documentation in R/tabulate_rbmi.R
 \name{tabulate_rbmi}
 \alias{tabulate_rbmi}
-\alias{h_tidy_pool}
+\alias{tidy.pool}
+\alias{tidy.pool_vardf}
 \alias{s_rbmi_lsmeans}
 \alias{a_rbmi_lsmeans}
 \title{Tabulation of RBMI Results}
 \usage{
-h_tidy_pool(x, visit_name, group_names)
+\method{tidy}{pool}(x, metadata = c("conf_level", "alternative"), ...)
+
+\method{tidy}{pool_vardf}(x, visits, ...)
 
 s_rbmi_lsmeans(df, .in_ref_col, show_relative = c("reduction", "increase"))
 
@@ -23,12 +26,18 @@ a_rbmi_lsmeans(
 )
 }
 \arguments{
-\item{x}{(\code{list})\cr is a list of pooled object from \code{rbmi} analysis results.
-This list includes analysis results, confidence level, hypothesis testing type.}
+\item{x}{(\code{pool} or \code{pool_vardf})\cr An object returned by \code{\link[rbmi:pool]{rbmi::pool()}}
+(for \code{tidy.pool()}) or \code{\link[=rbmi_pool]{rbmi_pool()}} (for \code{tidy.pool_vardf()}).}
 
-\item{visit_name}{(\code{string})\cr single visit level.}
+\item{metadata}{(\code{character} or \code{NULL})\cr Metadata fields to append as
+columns. If not \code{NULL}, must be a unique subset of \{\code{"conf_level"},
+\code{"alternative"}, \code{"pooling_method"}, \code{"rubin_df_method"}, \code{"N_imputed"}\}.}
 
-\item{group_names}{(\code{character})\cr group levels.}
+\item{...}{Additional arguments required by the \code{tidy()} generic but
+currently ignored.}
+
+\item{visits}{(\code{character})\cr All visit levels. These cannot be reliably
+inferred from \code{x}.}
 
 \item{df}{(\code{data.frame})\cr input with LS means results.}
 
@@ -42,8 +51,6 @@ or 'increase' (\code{treatment - control}) of relative change from baseline?}
 \item{.spl_context}{(\code{data.frame})\cr gives information about ancestor split states
 that is passed by \code{rtables}.}
 
-\item{...}{additional arguments for the lower level functions.}
-
 \item{.stats}{(\code{character})\cr statistics to select for the table.}
 
 \item{.formats}{(named \code{character} or \code{list})\cr formats for the statistics. See Details in \code{analyze_vars} for more
@@ -56,7 +63,23 @@ unmodified default behavior. Can be negative.}
 }
 \value{
 \itemize{
-\item \code{h_tidy_pool()} returns a \code{data.frame} with results of pooled analysis for a single visit.
+\item \code{tidy.pool()} returns a \code{data.frame} with one row per visit and treatment
+group level, containing:
+\itemize{
+\item Grouping columns: \code{visit}, \code{group}, \code{group_level_1}, \code{group_level_2}
+\item LS mean statistics: \code{est_lsm}, \code{se_lsm}, \code{lci_lsm}, \code{uci_lsm}, \code{pval_lsm}
+\item Contrast statistics: \code{est_contr}, \code{se_contr}, \code{lci_contr}, \code{uci_contr},
+\code{pval_contr}
+\item Derived statistics: \code{relative_reduc} (ratio of contrast estimate to
+reference LS mean estimate)
+\item Optional metadata columns (if requested via \code{metadata}): \code{conf_level},
+\code{alternative}, \code{pooling_method}, \code{rubin_df_method}, \code{N_imputed}
+}
+}
+
+\itemize{
+\item \code{tidy.pool_vardf()} returns a \code{data.frame} containing the pooled analysis
+results from \code{\link[=rbmi_pool]{rbmi_pool()}}.
 }
 
 \itemize{
@@ -64,14 +87,24 @@ unmodified default behavior. Can be negative.}
 }
 }
 \description{
-\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#stable}{\figure{lifecycle-stable.svg}{options: alt='[Stable]'}}}{\strong{[Stable]}}
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
-These functions can be used to produce tables from RBMI.
+Functions that produce tables from RBMI data.
 }
 \section{Functions}{
 \itemize{
-\item \code{h_tidy_pool()}: Helper function to produce data frame with results
-of pool for a single visit.
+\item \code{tidy(pool)}: Specific method for \code{\link[generics:tidy]{generics::tidy()}} (re-exported by \code{\link[broom:tidy]{broom::tidy()}}) to
+extract and reshape pooled results from \code{\link[rbmi:pool]{rbmi::pool()}} into a wide
+\code{data.frame}.
+Combines least-squares (LS) means, treatment contrasts, relative reduction
+estimates, and optional pooling metadata across visits.
+
+\item \code{tidy(pool_vardf)}: Specific method for \code{\link[generics:tidy]{generics::tidy()}} (re-exported by \code{\link[broom:tidy]{broom::tidy()}}) to
+extract and reshape pooled results from \code{\link[=rbmi_pool]{rbmi_pool()}} into a wide
+\code{data.frame}.
+Combines least-squares (LS) means, treatment contrasts, relative reduction
+estimates, and optional variance elements and degrees-of-freedom components
+across visits.
 
 \item \code{s_rbmi_lsmeans()}: Statistics function which is extracting estimates
 from a tidied RBMI results data frame.
@@ -79,11 +112,3 @@ from a tidied RBMI results data frame.
 \item \code{a_rbmi_lsmeans()}: Formatted Analysis function which is used as \code{afun}.
 
 }}
-\note{
-These functions have been forked from \code{tern.rbmi}. Additional features are:
-\itemize{
-\item Additional \code{ref_path} argument.
-\item Extraction of variance statistics in the \code{tidy()} method.
-\item Adapted to \code{rbmi} forked functions update with more than two treatment groups.
-}
-}
