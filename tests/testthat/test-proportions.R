@@ -15,8 +15,74 @@ test_that("s_proportion_factor optionally trims unused levels", {
     c("b", "a", "unused")
   )
   expect_named(
-    s_proportion_factor(x, .alt_df = alt_df, trim_levels = TRUE),
+    s_proportion_factor(x, .alt_df = alt_df, trim_levels = TRUE, .df_row = data.frame(x), .var = "x"),
     c("b", "a")
+  )
+  expect_error(s_proportion_factor(x, .alt_df = alt_df, trim_levels = TRUE), "\\.df_row")
+  expect_error(
+    s_proportion_factor(x, .alt_df = alt_df, trim_levels = TRUE, .df_row = data.frame(x), .var = "missing"),
+    "missing"
+  )
+})
+
+test_that("s_proportion_factor trims levels consistently across columns within each row split", {
+  dat <- data.frame(
+    group = factor(c("first", "first", "second", "second"), levels = c("first", "second")),
+    arm = factor(c("A", "B", "A", "B")),
+    response = factor(c("a", "b", "c", "b"), levels = c("c", "b", "a", "unused"))
+  )
+  layout <- basic_table() |>
+    split_cols_by("arm") |>
+    split_rows_by("group") |>
+    analyze("response", afun = s_proportion_factor, extra_args = list(trim_levels = TRUE))
+
+  tbl <- build_table(layout, dat)
+
+  expect_equal(
+    unclass(row_paths(tbl)),
+    list(
+      c("group", "first"),
+      c("group", "first", "response", "b"),
+      c("group", "first", "response", "a"),
+      c("group", "second"),
+      c("group", "second", "response", "c"),
+      c("group", "second", "response", "b")
+    )
+  )
+  expect_equal(unname(cell_values(tbl[c("group", "first", "response", "b"), "A"])[[1]]), c(0, 0))
+  expect_equal(unname(cell_values(tbl[c("group", "first", "response", "b"), "B"])[[1]]), c(1, 1))
+  expect_equal(unname(cell_values(tbl[c("group", "second", "response", "c"), "A"])[[1]]), c(1, 1))
+  expect_equal(unname(cell_values(tbl[c("group", "second", "response", "c"), "B"])[[1]]), c(0, 0))
+})
+
+test_that("s_proportion_factor handles row groups with no observed levels", {
+  x <- factor(c(NA, NA), levels = c("a", "b"))
+  alt_df <- data.frame(x)
+
+  expect_null(s_proportion_factor(x, alt_df, trim_levels = TRUE, .df_row = alt_df, .var = "x"))
+  expect_named(
+    s_proportion_factor(x, alt_df, trim_levels = TRUE, .df_row = alt_df, .var = "x", show_total = "top"),
+    "Total"
+  )
+
+  dat <- data.frame(
+    group = c("observed", "empty"),
+    arm = c("A", "B"),
+    response = factor(c("a", NA), levels = c("a", "b"))
+  )
+  layout <- basic_table() |>
+    split_cols_by("arm") |>
+    split_rows_by("group") |>
+    analyze("response", afun = s_proportion_factor, extra_args = list(trim_levels = TRUE))
+  tbl <- build_table(layout, dat)
+  expect_equal(
+    unclass(row_paths(tbl)),
+    list(
+      c("group", "observed"),
+      c("group", "observed", "response", "a"),
+      c("group", "empty"),
+      c("group", "empty", "response", "s_proportion_factor")
+    )
   )
 })
 

@@ -11,9 +11,12 @@
 #' @param show_total (`string`)\cr show the total level optionally on the top or in the bottom
 #'   of the factor levels.
 #' @param total_label (`string`)\cr which label to use for the optional total level.
-#' @param trim_levels (`flag`)\cr whether to drop factor levels not observed in `x`.
-#'   Levels observed in any column remain when results are combined across columns.
-#' @return The [rtables::in_rows()] result with the proportion statistics.
+#' @param trim_levels (`flag`)\cr whether to drop factor levels not observed in the
+#'   current row group across all columns. Requires `.df_row` and `.var`.
+#' @param .df_row (`data.frame`)\cr data in the current row group, before column splitting.
+#' @param .var (`string`)\cr name of the factor variable in `.df_row`.
+#' @return The [rtables::in_rows()] result with the proportion statistics, or
+#'   `NULL` if no levels are observed and no total row is requested.
 #' @seealso [s_proportion_logical()] for tabulating logical `x`.
 #' @export
 s_proportion_factor <- function(
@@ -22,7 +25,9 @@ s_proportion_factor <- function(
   use_alt_counts = TRUE,
   show_total = c("none", "top", "bottom"),
   total_label = "Total",
-  trim_levels = FALSE
+  trim_levels = FALSE,
+  .df_row = NULL,
+  .var = NULL
 ) {
   checkmate::assert_factor(x)
   checkmate::assert_flag(use_alt_counts)
@@ -30,10 +35,15 @@ s_proportion_factor <- function(
   show_total <- match.arg(show_total)
 
   N <- if (use_alt_counts) nrow(.alt_df) else sum(!is.na(x))
+  counts <- table(x)
   if (trim_levels) {
-    x <- droplevels(x)
+    checkmate::assert_data_frame(.df_row)
+    checkmate::assert_string(.var)
+    checkmate::assert_names(names(.df_row), must.include = .var)
+    checkmate::assert_factor(.df_row[[.var]])
+    counts <- counts[names(counts) %in% .df_row[[.var]]]
   }
-  tab <- lapply(as.list(table(x)), function(xi) rcell(xi * c(1, 1 / N), format = jjcsformat_count_fraction))
+  tab <- lapply(as.list(counts), function(xi) rcell(xi * c(1, 1 / N), format = jjcsformat_count_fraction))
   if (show_total != "none") {
     checkmate::assert_string(total_label)
     tab_total <- stats::setNames(list(rcell(N, format = "xx")), total_label)
@@ -43,6 +53,9 @@ s_proportion_factor <- function(
     } else {
       c(tab, tab_total)
     }
+  }
+  if (length(tab) == 0) {
+    return(NULL)
   }
   in_rows(.list = tab)
 }
