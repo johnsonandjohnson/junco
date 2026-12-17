@@ -8,7 +8,8 @@ count_pruner(
   count = 0,
   cat_include = NULL,
   cat_exclude = NULL,
-  cols = c("TRT01A")
+  cols = c("TRT01A"),
+  risk_col_paths = NULL
 )
 }
 \arguments{
@@ -20,6 +21,11 @@ than this threshold.}
 \item{cat_exclude}{(\code{character})\cr Category to be excluded from pruning}
 
 \item{cols}{(\code{character})\cr column path (character or integer (column indices))}
+
+\item{risk_col_paths}{(\code{character})\cr One or more column path strings that identify
+risk-difference columns to exclude from count/percentage processing. Each string is
+matched against any element of a column's path using exact equality. When \code{NULL}
+(default), detection falls back to the built-in pattern match in \code{is_risk_col()}.}
 }
 \value{
 Function that can be utilized as pruning function in prune_table.
