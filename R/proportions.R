@@ -11,6 +11,8 @@
 #' @param show_total (`string`)\cr show the total level optionally on the top or in the bottom
 #'   of the factor levels.
 #' @param total_label (`string`)\cr which label to use for the optional total level.
+#' @param trim_levels (`flag`)\cr whether to drop factor levels not observed in `x`.
+#'   Levels observed in any column remain when results are combined across columns.
 #' @return The [rtables::in_rows()] result with the proportion statistics.
 #' @seealso [s_proportion_logical()] for tabulating logical `x`.
 #' @export
@@ -19,13 +21,18 @@ s_proportion_factor <- function(
   .alt_df,
   use_alt_counts = TRUE,
   show_total = c("none", "top", "bottom"),
-  total_label = "Total"
+  total_label = "Total",
+  trim_levels = FALSE
 ) {
   checkmate::assert_factor(x)
   checkmate::assert_flag(use_alt_counts)
+  checkmate::assert_flag(trim_levels)
   show_total <- match.arg(show_total)
 
   N <- if (use_alt_counts) nrow(.alt_df) else sum(!is.na(x))
+  if (trim_levels) {
+    x <- droplevels(x)
+  }
   tab <- lapply(as.list(table(x)), function(xi) rcell(xi * c(1, 1 / N), format = jjcsformat_count_fraction))
   if (show_total != "none") {
     checkmate::assert_string(total_label)

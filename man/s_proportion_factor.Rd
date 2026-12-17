@@ -9,7 +9,8 @@ s_proportion_factor(
   .alt_df,
   use_alt_counts = TRUE,
   show_total = c("none", "top", "bottom"),
-  total_label = "Total"
+  total_label = "Total",
+  trim_levels = FALSE
 )
 }
 \arguments{
@@ -24,6 +25,9 @@ If not, then the number of non-missing values in \code{x} is used.}
 of the factor levels.}
 
 \item{total_label}{(\code{string})\cr which label to use for the optional total level.}
+
+\item{trim_levels}{(\code{flag})\cr whether to drop factor levels not observed in \code{x}.
+Levels observed in any column remain when results are combined across columns.}
 }
 \value{
 The \code{\link[rtables:in_rows]{rtables::in_rows()}} result with the proportion statistics.

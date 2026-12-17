@@ -6,6 +6,20 @@ test_that("s_proportion_factor works as expected", {
   expect_snapshot(cran = TRUE, result)
 })
 
+test_that("s_proportion_factor optionally trims unused levels", {
+  x <- factor(c("a", "b", "a"), levels = c("b", "a", "unused"))
+  alt_df <- data.frame(a = 1:3)
+
+  expect_named(
+    s_proportion_factor(x, .alt_df = alt_df),
+    c("b", "a", "unused")
+  )
+  expect_named(
+    s_proportion_factor(x, .alt_df = alt_df, trim_levels = TRUE),
+    c("b", "a")
+  )
+})
+
 test_that("s_proportion_factor shows optional total row on top", {
   result <- s_proportion_factor(
     x = factor(c("a", "b", "a")),
