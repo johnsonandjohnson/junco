@@ -562,7 +562,7 @@ testthat::test_that("check that when spancols=TRUE is used then we have expected
 })
 
 
-test_that(
+testthat::test_that(
   "bspt_pruner works with grouped_cols_w_diffs risk difference columns",
   {
 
@@ -624,7 +624,7 @@ test_that(
   }
 )
 
-test_that(
+testthat::test_that(
   "bspt_pruner risk_col_paths excludes columns by exact path element match",
   {
     adsl <- create_colspan_var(

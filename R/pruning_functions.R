@@ -464,12 +464,42 @@ lst_slicer <- function(lst, ind, type) {
   vapply(lst, `[[`, i = ind, type)
 }
 
-is_risk_col <- function(pth, risk_col_paths = NULL) {
+
+# pth: character vector representing a single column path
+# risk_col_paths: NULL or character vector of identifiers provided by the caller
+# regex: whether risk_col_paths should be interpreted as regular expressions
+is_risk_col <- function(pth, risk_col_paths = NULL, regex = FALSE) {
+  if (length(pth) == 0) return(FALSE)
+  pth_norm <- tolower(trimws(as.character(pth)))
+
+  # If caller supplied explicit identifiers, use them (no package defaults)
   if (!is.null(risk_col_paths) && length(risk_col_paths) > 0) {
-    return(any(pth %in% risk_col_paths))
+    ids <- as.character(risk_col_paths)
+    ids_norm <- tolower(trimws(ids))
+
+    if (!regex) {
+      # exact element-level match (strict and fastest)
+      if (any(pth_norm %in% ids_norm)) return(TRUE)
+
+      # substring match (tolerant to embellishments in display labels)
+      for (id in ids_norm) {
+        if (any(grepl(id, pth_norm, fixed = TRUE))) return(TRUE)
+      }
+
+      return(FALSE)
+    } else {
+      # regex mode: treat each identifier as a regex pattern
+      for (pat in ids) {
+        if (any(grepl(pat, pth, perl = TRUE, ignore.case = TRUE))) return(TRUE)
+      }
+      return(FALSE)
+    }
   }
-  any(grepl("rrisk|risk difference", tolower(pth)))
+  # No explicit identifiers supplied, fallback to previous behavior
+  any(grepl("rrisk|risk difference", pth_norm))
 }
+
+
 
 #' @name remove_rows
 #'
