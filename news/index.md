@@ -13,6 +13,10 @@
 
 #### Added
 
+- Added `trim_levels` to
+  [`s_proportion_factor()`](https://johnsonandjohnson.github.io/junco/reference/s_proportion_factor.md)
+  to optionally drop unused factor levels
+  ([\#561](https://github.com/johnsonandjohnson/junco/issues/561)).
 - Added unstratified `wald` and `waldcc` relative risk methods to
   [`s_relative_risk()`](https://johnsonandjohnson.github.io/junco/reference/relative_risk.md)
   and the shared

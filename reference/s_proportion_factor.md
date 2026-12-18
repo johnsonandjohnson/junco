@@ -15,7 +15,10 @@ s_proportion_factor(
   .alt_df,
   use_alt_counts = TRUE,
   show_total = c("none", "top", "bottom"),
-  total_label = "Total"
+  total_label = "Total",
+  trim_levels = FALSE,
+  .df_row = NULL,
+  .var = NULL
 )
 ```
 
@@ -49,11 +52,28 @@ s_proportion_factor(
   (`string`)  
   which label to use for the optional total level.
 
+- trim_levels:
+
+  (`flag`)  
+  whether to drop factor levels not observed in the current row group
+  across all columns. Requires `.df_row` and `.var`.
+
+- .df_row:
+
+  (`data.frame`)  
+  data in the current row group, before column splitting.
+
+- .var:
+
+  (`string`)  
+  name of the factor variable in `.df_row`.
+
 ## Value
 
 The
 [`rtables::in_rows()`](https://insightsengineering.github.io/rtables/latest-tag/reference/in_rows.html)
-result with the proportion statistics.
+result with the proportion statistics, or `NULL` if no levels are
+observed and no total row is requested.
 
 ## See also
 

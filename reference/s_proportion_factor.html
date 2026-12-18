@@ -53,7 +53,10 @@ in the given row and column split.</p>
 <span>  <span class="va">.alt_df</span>,</span>
 <span>  use_alt_counts <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  show_total <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"top"</span>, <span class="st">"bottom"</span><span class="op">)</span>,</span>
-<span>  total_label <span class="op">=</span> <span class="st">"Total"</span></span>
+<span>  total_label <span class="op">=</span> <span class="st">"Total"</span>,</span>
+<span>  trim_levels <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  .df_row <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  .var <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -82,10 +85,24 @@ of the factor levels.</p></dd>
 <dt id="arg-total-label">total_label<a class="anchor" aria-label="anchor" href="#arg-total-label"></a></dt>
 <dd><p>(<code>string</code>)<br> which label to use for the optional total level.</p></dd>
 
+
+<dt id="arg-trim-levels">trim_levels<a class="anchor" aria-label="anchor" href="#arg-trim-levels"></a></dt>
+<dd><p>(<code>flag</code>)<br> whether to drop factor levels not observed in the
+current row group across all columns. Requires <code>.df_row</code> and <code>.var</code>.</p></dd>
+
+
+<dt id="arg--df-row">.df_row<a class="anchor" aria-label="anchor" href="#arg--df-row"></a></dt>
+<dd><p>(<code>data.frame</code>)<br> data in the current row group, before column splitting.</p></dd>
+
+
+<dt id="arg--var">.var<a class="anchor" aria-label="anchor" href="#arg--var"></a></dt>
+<dd><p>(<code>string</code>)<br> name of the factor variable in <code>.df_row</code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>The <code><a href="https://insightsengineering.github.io/rtables/latest-tag/reference/in_rows.html" class="external-link">rtables::in_rows()</a></code> result with the proportion statistics.</p>
+    <p>The <code><a href="https://insightsengineering.github.io/rtables/latest-tag/reference/in_rows.html" class="external-link">rtables::in_rows()</a></code> result with the proportion statistics, or
+<code>NULL</code> if no levels are observed and no total row is requested.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
