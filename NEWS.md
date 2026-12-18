@@ -8,6 +8,7 @@
   and the shared `prop_ratio_wald()` estimator (#533).
 
 ### Changed
+- Updated `insert_blank_line()` to pass additional layout arguments to `rtables::analyze()` (#562).
 - Changed `prop_ratio_cmh()` to accept a prepared contingency table (`tbl`).
 - Removed `extrablankline = TRUE` usage from vignettes and tests as part of deprecation (#374, #344).
 - Improved `export_TLG_as_docx()` runtime and addressed "memory allocation" error when exporting large listings (e.g. 750+ pages)
