@@ -4,6 +4,7 @@
 - CRITICAL: hotfixed `a_maxlev()` to return 0 instead of `-` when `alt_counts_df` provides a known denominator but the analysis dataset has no records for a treatment group (#538).
 
 ### Added
+- Added `trim_levels` to `s_proportion_factor()` to optionally drop unused factor levels (#561).
 - Added unstratified `wald` and `waldcc` relative risk methods to `s_relative_risk()`
   and the shared `prop_ratio_wald()` estimator (#533).
 
