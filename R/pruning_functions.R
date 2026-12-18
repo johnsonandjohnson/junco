@@ -63,6 +63,10 @@ safe_prune_table <- function(
 #' @param  cols    (`character`)\cr column path (character or integer (column indices))
 #' @param  cat_include     (`character`)\cr Category to be considered for pruning
 #' @param  cat_exclude (`character`)\cr Category to be excluded from pruning
+#' @param  risk_col_paths (`character`)\cr One or more column path strings that identify
+#' risk-difference columns to exclude from count/percentage processing. Each string is
+#' matched against any element of a column's path using exact equality. When `NULL`
+#' (default), detection falls back to the built-in pattern match in `is_risk_col()`.
 #' @export
 #'
 #' @examples
@@ -117,7 +121,7 @@ safe_prune_table <- function(
 #' @rdname count_pruner
 #' @returns  Function that can be utilized as pruning function in prune_table.
 #'
-count_pruner <- function(count = 0, cat_include = NULL, cat_exclude = NULL, cols = c("TRT01A")) {
+count_pruner <- function(count = 0, cat_include = NULL, cat_exclude = NULL, cols = c("TRT01A"), risk_col_paths = NULL) {
   colpaths <- NULL
 
   function(tt) {
@@ -150,11 +154,10 @@ count_pruner <- function(count = 0, cat_include = NULL, cat_exclude = NULL, cols
     # identify non relative risk columns as in rrisk columns first element is not a count, but diff percentage with
     # small total columns and count > 0 (eg count = 1, n per group = 10), you can run into count1 = 1, countpbo =
     # 0, diffpct = 10, this row should not be considered though
+
     cp_nonrelrisk <- vapply(
       colpaths,
-      function(pth) {
-        !any(grepl("rrisk", tolower(pth)))
-      },
+      function(pth) !is_risk_col(pth, risk_col_paths),
       FUN.VALUE = TRUE
     )
 
@@ -215,6 +218,10 @@ count_pruner <- function(count = 0, cat_include = NULL, cat_exclude = NULL, cols
 #' @param  only_more_often    (`logical`)\cr TRUE: Only consider when column pct is more often
 #' than control. FALSE: Also select a row where column pct is less often than
 #' control and abs(diff) above threshold
+#' @param  risk_col_paths (`character`)\cr One or more column path strings that identify
+#' risk-difference columns to exclude from count/percentage processing. Each string is
+#' matched against any element of a column's path using exact equality. When `NULL`
+#' (default), detection falls back to the built-in pattern match in `is_risk_col()`.
 #'
 #' @export
 #'
@@ -300,7 +307,8 @@ bspt_pruner <- function(
   control = NULL,
   diff_from_control = NULL,
   only_more_often = TRUE,
-  cols = c("TRT01A")) {
+  cols = c("TRT01A"),
+  risk_col_paths = NULL) {
   if (is.null(fraction) && is.null(diff_from_control)) {
     stop("At least one of fraction or diff_from_control must be non-NULL.")
   }
@@ -338,11 +346,10 @@ bspt_pruner <- function(
 
     colpaths <- col_paths(tt)
     # identify non relative risk columns
+
     cp_nonrelrisk <- vapply(
       colpaths,
-      function(pth) {
-        !any(grepl("rrisk", tolower(pth)))
-      },
+      function(pth) !is_risk_col(pth, risk_col_paths),
       FUN.VALUE = TRUE
     )
 
@@ -387,9 +394,7 @@ bspt_pruner <- function(
         colpaths0 <- col_paths(subset_cols(tt_all_cols, c(control)))
         cp0_nonrelrisk <- vapply(
           colpaths0,
-          function(pth) {
-            !any(grepl("rrisk", tolower(pth)))
-          },
+          function(pth) !is_risk_col(pth, risk_col_paths),
           FUN.VALUE = TRUE
         )
         colpaths0 <- colpaths0[cp0_nonrelrisk]
@@ -458,6 +463,43 @@ bspt_pruner <- function(
 lst_slicer <- function(lst, ind, type) {
   vapply(lst, `[[`, i = ind, type)
 }
+
+
+# pth: character vector representing a single column path
+# risk_col_paths: NULL or character vector of identifiers provided by the caller
+# regex: whether risk_col_paths should be interpreted as regular expressions
+is_risk_col <- function(pth, risk_col_paths = NULL, regex = FALSE) {
+  if (length(pth) == 0) return(FALSE)
+  pth_norm <- tolower(trimws(as.character(pth)))
+
+  # If caller supplied explicit identifiers, use them (no package defaults)
+  if (!is.null(risk_col_paths) && length(risk_col_paths) > 0) {
+    ids <- as.character(risk_col_paths)
+    ids_norm <- tolower(trimws(ids))
+
+    if (!regex) {
+      # exact element-level match (strict and fastest)
+      if (any(pth_norm %in% ids_norm)) return(TRUE)
+
+      # substring match (tolerant to embellishments in display labels)
+      for (id in ids_norm) {
+        if (any(grepl(id, pth_norm, fixed = TRUE))) return(TRUE)
+      }
+
+      return(FALSE)
+    } else {
+      # regex mode: treat each identifier as a regex pattern
+      for (pat in ids) {
+        if (any(grepl(pat, pth, perl = TRUE, ignore.case = TRUE))) return(TRUE)
+      }
+      return(FALSE)
+    }
+  }
+  # No explicit identifiers supplied, fallback to previous behavior
+  any(grepl("rrisk|risk difference", pth_norm))
+}
+
+
 
 #' @name remove_rows
 #'
