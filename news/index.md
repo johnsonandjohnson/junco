@@ -22,6 +22,11 @@
 
 #### Changed
 
+- Updated
+  [`insert_blank_line()`](https://johnsonandjohnson.github.io/junco/reference/insert_blank_line.md)
+  to pass additional layout arguments to
+  [`rtables::analyze()`](https://insightsengineering.github.io/rtables/latest-tag/reference/analyze.html)
+  ([\#562](https://github.com/johnsonandjohnson/junco/issues/562)).
 - Changed
   [`prop_ratio_cmh()`](https://johnsonandjohnson.github.io/junco/reference/prop_ratio_cmh.md)
   to accept a prepared contingency table (`tbl`).

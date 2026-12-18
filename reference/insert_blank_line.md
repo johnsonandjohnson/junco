@@ -11,7 +11,7 @@ also a custom table name can be used.
 ## Usage
 
 ``` r
-insert_blank_line(lyt, table_names = NULL)
+insert_blank_line(lyt, table_names = NULL, ...)
 ```
 
 ## Arguments
@@ -26,6 +26,13 @@ insert_blank_line(lyt, table_names = NULL)
   (`character`)  
   this can be customized in case that the same `vars` are analyzed
   multiple times, to avoid warnings from `rtables`.
+
+- ...:
+
+  Additional arguments passed to
+  [`rtables::analyze()`](https://insightsengineering.github.io/rtables/latest-tag/reference/analyze.html).
+  This can be used to control layout placement, for example with
+  `nested` or `at_sibling`.
 
 ## Value
 
