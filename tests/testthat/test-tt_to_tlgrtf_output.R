@@ -34,7 +34,7 @@ testthat::test_that("tt_to_tlgrtf .csv export behaviors", {
   rtf_file4 <- file.path(tempdir(), "t04")
   testthat::expect_message(
     tt_to_tlgrtf(tt, file = rtf_file4, export_csv = TRUE, output_csv_directory = bad_csv_dir),
-    regexp = "does not exist; csv will be saved"
+    regexp = "does not exist; csv saved as"
   )
   testthat::expect_true(file.exists(paste0(rtf_file4, ".csv")))
 })
