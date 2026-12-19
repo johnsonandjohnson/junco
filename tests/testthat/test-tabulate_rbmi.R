@@ -3,9 +3,76 @@ suppressPackageStartupMessages({
   library(rbmi)
 })
 
-# rbmi_test_data ----
+# rbmi test data ----
 
-rbmi_test_data_ancova <- structure(
+## ancova ----
+
+test_data_ancova_pool <- structure(
+  list(
+    pars = list(
+      trt_4 = list(est = -0.09181, ci = c(-1.439, 1.256), se = 0.6826, pvalue = 0.8932),
+      lsm_ref_4 = list(est = -1.616, ci = c(-2.576, -0.6559), se = 0.4862, pvalue = 0.001094),
+      lsm_alt_4 = list(est = -1.708, ci = c(-2.645, -0.7699), se = 0.4750, pvalue = 0.0004262),
+      trt_5 = list(est = 1.301, ci = c(-0.5229, 3.125), se = 0.9233, pvalue = 0.1609),
+      lsm_ref_5 = list(est = -4.136, ci = c(-5.437, -2.834), se = 0.6589, pvalue = 3.286e-09),
+      lsm_alt_5 = list(est = -2.835, ci = c(-4.106, -1.563), se = 0.6438, pvalue = 1.971e-05)
+    ),
+    conf.level = 0.95,
+    alternative = "two.sided",
+    N = 20L,
+    method = "rubin",
+    rubin_df_method = "barnard-rubin",
+    par_meta = data.frame(
+      parameter = c("trt_4", "lsm_ref_4", "lsm_alt_4", "trt_5", "lsm_ref_5", "lsm_alt_5"),
+      estimate_type = c("contrast", "lsm", "lsm", "contrast", "lsm", "lsm"),
+      group = rep("THERAPY", 6),
+      group_level_1 = c("PLACEBO", "DRUG", "PLACEBO", "PLACEBO", "DRUG", "PLACEBO"),
+      group_level_2 = c("DRUG", NA, NA, "DRUG", NA, NA),
+      contrast_label = rep(NA_character_, 6),
+      visit = factor(rep(c("4", "5"), each = 3), levels = c("4", "5")),
+      stringsAsFactors = FALSE
+    )
+  ),
+  class = "pool"
+)
+
+test_data_ancova_3arms_pool <- structure(
+  list(
+    pars = list(
+      trt_4 = list(est = 0.09102, ci = c(-1.242, 1.424), se = 0.6777, pvalue = 0.8932),
+      trt_alt2_4 = list(est = 0.04445, ci = c(-1.098, 1.186), se = 0.5806, pvalue = 0.9390),
+      lsm_ref_4 = list(est = -1.707, ci = c(-2.637, -0.7777), se = 0.4726, pvalue = 0.0003490),
+      lsm_alt_4 = list(est = -1.616, ci = c(-2.568, -0.6647), se = 0.4837, pvalue = 0.0009277),
+      lsm_alt2_4 = list(est = -1.663, ci = c(-2.326, -0.9993), se = 0.3373, pvalue = 1.294e-06),
+      trt_5 = list(est = -1.330, ci = c(-3.154, 0.4941), se = 0.9270, pvalue = 0.1524),
+      trt_alt2_5 = list(est = -0.6508, ci = c(-2.213, 0.9111), se = 0.7937, pvalue = 0.4129),
+      lsm_ref_5 = list(est = -2.822, ci = c(-4.096, -1.547), se = 0.6477, pvalue = 1.817e-05),
+      lsm_alt_5 = list(est = -4.152, ci = c(-5.454, -2.849), se = 0.6618, pvalue = 1.218e-09),
+      lsm_alt2_5 = list(est = -3.472, ci = c(-4.379, -2.565), se = 0.4609, pvalue = 5.654e-13)
+    ),
+    conf.level = 0.95,
+    alternative = "two.sided",
+    N = 20L,
+    method = "rubin",
+    rubin_df_method = "barnard-rubin",
+    par_meta = data.frame(
+      parameter = c(
+        "trt_4", "trt_alt2_4", "lsm_ref_4", "lsm_alt_4", "lsm_alt2_4",
+        "trt_5", "trt_alt2_5", "lsm_ref_5", "lsm_alt_5", "lsm_alt2_5"
+      ),
+      estimate_type = rep(c("contrast", "contrast", "lsm", "lsm", "lsm"), 2),
+      group = rep("THERAPY", 10),
+      group_level_1 = rep(c("DRUG", "DRUG_B", "PLACEBO", "DRUG", "DRUG_B"), 2),
+      group_level_2 = rep(c("PLACEBO", "PLACEBO", NA, NA, NA), 2),
+      contrast_label = rep(NA_character_, 10),
+      visit = factor(rep(4:5, each = 5), levels = c("4", "5")),
+      stringsAsFactors = FALSE
+    )
+  ),
+  class = "pool"
+)
+
+test_data_ancova_pool_vardf <- structure(
   list(
     pars = list(
       var_4 = list(
@@ -73,7 +140,9 @@ rbmi_test_data_ancova <- structure(
   class = "pool_vardf"
 )
 
-rbmi_test_data_mmrm <- structure(
+## mmrm ----
+
+test_data_mmrm_pool_vardf <- structure(
   list(
     pars = list(
       var_B_4 = list(
@@ -138,7 +207,7 @@ rbmi_test_data_mmrm <- structure(
 
 test_that("h_tidy_pool_vardf is produced correctly for ANCOVA case", {
   result <- h_tidy_pool_vardf(
-    rbmi_test_data_ancova$pars[1:4],
+    test_data_ancova_pool_vardf$pars[1:4],
     visit_name = "4",
     group_names = c("A", "B")
   )
@@ -163,7 +232,7 @@ test_that("h_tidy_pool_vardf is produced correctly for ANCOVA case", {
 
 test_that("h_tidy_pool_vardf is produced correctly for MMRM case", {
   result <- h_tidy_pool_vardf(
-    rbmi_test_data_mmrm$pars,
+    test_data_mmrm_pool_vardf$pars,
     visit_name = "4",
     group_names = c("A", "B", "C")
   )
@@ -175,7 +244,7 @@ test_that("h_tidy_pool_vardf is produced correctly for MMRM case", {
 # tidy.pool_vardf ----
 
 test_that("tidy.pool_vardf is produced correctly for ANCOVA case", {
-  result <- broom::tidy(rbmi_test_data_ancova, visits = c("4", "5"))
+  result <- broom::tidy(test_data_ancova_pool_vardf, visits = c("4", "5"))
 
   expected <- data.frame(
     visit = factor(c("4", "4", "5", "5")),
@@ -218,17 +287,71 @@ test_that("tidy.pool_vardf is produced correctly for ANCOVA case", {
 })
 
 test_that("tidy.pool_vardf is produced correctly for MMRM case", {
-  result <- broom::tidy(rbmi_test_data_mmrm, visits = "4")
+  result <- broom::tidy(test_data_mmrm_pool_vardf, visits = "4")
 
   checkmate::expect_data_frame(result, nrows = 3)
   expect_equal(result$mse, c(NA, 1, 12))
   expect_equal(result$df, c(NA, 10, 12))
 })
 
+# tidy.pool ----
+
+test_that("tidy.pool is produced correctly for ANCOVA case", {
+  result <- broom::tidy(test_data_ancova_pool)
+
+  expected <- data.frame(
+    visit = factor(c("4", "4", "5", "5")),
+    group = c("PLACEBO", "DRUG", "PLACEBO", "DRUG"),
+    group_level_2 = c("DRUG", NA, "DRUG", NA),
+    est = c(-1.708, -1.616, -2.835, -4.136),
+    se_est = c(0.4750, 0.4862, 0.6438, 0.6589),
+    lower_cl_est = c(-2.645, -2.576, -4.106, -5.437),
+    upper_cl_est = c(-0.7699, -0.6559, -1.563, -2.834),
+    pval_lsm = c(4.262e-04, 1.094e-03, 1.971e-05, 3.286e-09),
+    est_contr = c(-0.09181, NA, 1.301, NA),
+    se_contr = c(0.6826, NA, 0.9233, NA),
+    lower_cl_contr = c(-1.439, NA, -0.5229, NA),
+    upper_cl_contr = c(1.256, NA, 3.125, NA),
+    p_value = c(0.8932, NA, 0.1609, NA),
+    relative_reduc = c(0.0568131188119, NA, -0.3145551257253, NA),
+    conf_level = rep(0.95, 4),
+    alternative = rep("two.sided", 4),
+    stringsAsFactors = FALSE
+  )
+
+  expect_identical(result, expected, tolerance = 1e-6)
+})
+
+test_that("tidy.pool is produced correctly for ANCOVA case (3 ARMs)", {
+  result <- broom::tidy(test_data_ancova_3arms_pool)
+
+  expected <- data.frame(
+    visit = factor(c(4, 4, 4, 5, 5, 5)),
+    group = c("DRUG", "DRUG_B", "PLACEBO", "DRUG", "DRUG_B", "PLACEBO"),
+    group_level_2 = c("PLACEBO", "PLACEBO", NA, "PLACEBO", "PLACEBO", NA),
+    est = c(-1.616, -1.663, -1.707, -4.152, -3.472, -2.822),
+    se_est = c(0.4837, 0.3373, 0.4726, 0.6618, 0.4609, 0.6477),
+    lower_cl_est = c(-2.568, -2.326, -2.637, -5.454, -4.379, -4.096),
+    upper_cl_est = c(-0.6647, -0.9993, -0.7777, -2.849, -2.565, -1.547),
+    pval_lsm = c(9.277e-04, 1.294e-06, 3.490e-04, 1.218e-09, 5.654e-13, 1.817e-05),
+    est_contr = c(0.09102, 0.04445, NA, -1.330, -0.6508, NA),
+    se_contr = c(0.6777, 0.5806, NA, 0.9270, 0.7937, NA),
+    lower_cl_contr = c(-1.242, -1.098, NA, -3.154, -2.213, NA),
+    upper_cl_contr = c(1.424, 1.186, NA, 0.4941, 0.9111, NA),
+    p_value = c(0.8932, 0.9390, NA, 0.1524, 0.4129, NA),
+    relative_reduc = c(-0.0533216168717, -0.0260398359695, NA, 0.4712969525159, 0.2306165839830, NA),
+    conf_level = rep(0.95, 6),
+    alternative = rep("two.sided", 6),
+    stringsAsFactors = FALSE
+  )
+
+  expect_identical(result, expected, tolerance = 1e-6)
+})
+
 # s_rbmi_lsmeans ----
 
 test_that("s_rbmi_lsmeans works with as expected with .in_ref_col = TRUE", {
-  df <- tidy(rbmi_test_data_ancova, visits = c("4", "5"))
+  df <- tidy(test_data_ancova_pool_vardf, visits = c("4", "5"))
   result <- s_rbmi_lsmeans(
     df = df[1, ],
     .in_ref_col = TRUE
@@ -246,7 +369,7 @@ test_that("s_rbmi_lsmeans works with as expected with .in_ref_col = TRUE", {
 })
 
 test_that("s_rbmi_lsmeans works with as expected with .in_ref_col = FALSE", {
-  df <- tidy(rbmi_test_data_ancova, visits = c("4", "5"))
+  df <- tidy(test_data_ancova_pool_vardf, visits = c("4", "5"))
   result <- s_rbmi_lsmeans(
     df = df[2, ],
     .in_ref_col = FALSE
@@ -264,7 +387,7 @@ test_that("s_rbmi_lsmeans works with as expected with .in_ref_col = FALSE", {
 })
 
 test_that("s_rbmi_lsmeans also works with show_relative = increase", {
-  df <- tidy(rbmi_test_data_ancova, visits = c("4", "5"))
+  df <- tidy(test_data_ancova_pool_vardf, visits = c("4", "5"))
   result <- s_rbmi_lsmeans(
     df = df[2, ],
     .in_ref_col = FALSE,
@@ -285,7 +408,7 @@ test_that("s_rbmi_lsmeans also works with show_relative = increase", {
 # a_rbmi_lsmeans ----
 
 test_that("a_rbmi_lsmeans works as expected in table layout", {
-  df <- tidy(rbmi_test_data_ancova, visits = c("4", "5"))
+  df <- tidy(test_data_ancova_pool_vardf, visits = c("4", "5"))
 
   lyt <- basic_table() |>
     split_cols_by("group") |>

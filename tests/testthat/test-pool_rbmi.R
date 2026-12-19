@@ -1,6 +1,5 @@
 suppressPackageStartupMessages({
   library(rbmi)
-  library(mockery)
 })
 
 as_analysis <- getFromNamespace("as_analysis", "rbmi")
