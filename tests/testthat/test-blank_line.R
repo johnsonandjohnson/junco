@@ -73,3 +73,47 @@ test_that("insert_blank_line optionally uses custom table names", {
     checkmate::expect_subset("Gap2", tbl_row_paths[[row]])
   }
 })
+
+test_that("insert_blank_line passes layout arguments to analyze", {
+  ADSL <- ex_adsl
+
+  lyt_nested <- basic_table() |>
+    split_rows_by("STRATA1") |>
+    analyze(vars = "AGE", afun = function(x) {
+      in_rows(Mean = rcell(mean(x), format = "xx.x"))
+    }) |>
+    insert_blank_line(table_names = "GapNested", nested = FALSE) |>
+    analyze(
+      vars = "AGE",
+      table_names = "AfterNested",
+      afun = function(x) in_rows(Range = rcell(median(x), format = "xx.x"))
+    )
+
+  tbl_nested <- build_table(lyt_nested, ADSL)
+  tbl_nested_strings <- mf_strings(matrix_form(tbl_nested))
+  tbl_nested_paths <- row_paths(tbl_nested)
+
+  expect_true(all(tbl_nested_strings[8, ] == ""))
+  checkmate::expect_subset("GapNested", tbl_nested_paths[[7]])
+  checkmate::expect_subset("AfterNested", tbl_nested_paths[[8]])
+
+  lyt_sibling <- basic_table() |>
+    split_rows_by("STRATA1") |>
+    analyze(vars = "AGE", afun = function(x) {
+      in_rows(Mean = rcell(mean(x), format = "xx.x"))
+    }) |>
+    insert_blank_line(table_names = "GapSibling", at_sibling = "STRATA1") |>
+    analyze(
+      vars = "AGE",
+      table_names = "AfterSibling",
+      afun = function(x) in_rows(Range = rcell(median(x), format = "xx.x"))
+    )
+
+  tbl_sibling <- build_table(lyt_sibling, ADSL)
+  tbl_sibling_strings <- mf_strings(matrix_form(tbl_sibling))
+  tbl_sibling_paths <- row_paths(tbl_sibling)
+
+  expect_true(all(tbl_sibling_strings[8, ] == ""))
+  checkmate::expect_subset("GapSibling", tbl_sibling_paths[[7]])
+  checkmate::expect_subset("AfterSibling", tbl_sibling_paths[[8]])
+})

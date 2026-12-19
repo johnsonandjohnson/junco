@@ -4,13 +4,16 @@
 \alias{insert_blank_line}
 \title{Insertion of Blank Lines in a Layout}
 \usage{
-insert_blank_line(lyt, table_names = NULL)
+insert_blank_line(lyt, table_names = NULL, ...)
 }
 \arguments{
 \item{lyt}{(\code{layout})\cr input layout where analyses will be added to.}
 
 \item{table_names}{(\code{character})\cr this can be customized in case that the same \code{vars} are analyzed multiple times,
 to avoid warnings from \code{rtables}.}
+
+\item{...}{Additional arguments passed to \code{\link[rtables:analyze]{rtables::analyze()}}. This can be used to
+control layout placement, for example with \code{nested} or \code{at_sibling}.}
 }
 \value{
 The modified layout now including a blank line after the current

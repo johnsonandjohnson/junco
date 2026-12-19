@@ -6,6 +6,7 @@
   treatment group (#538).
 
 ### Added
+- Added `trim_levels` to `s_proportion_factor()` to optionally drop unused factor levels (#561).
 - Added unstratified `wald` and `waldcc` relative risk methods to `s_relative_risk()`
   and the shared `prop_ratio_wald()` estimator (#533).
 
@@ -16,6 +17,7 @@
 - `rbmi_pool()` now returns an object of class `pool_vardf` (previously `pool`)
   and handles only the results of analyses performed using `rbmi_ancova()` or 
   `rbmi_mmrm()`.
+- Updated `insert_blank_line()` to pass additional layout arguments to `rtables::analyze()` (#562).
 - Changed `prop_ratio_cmh()` to accept a prepared contingency table (`tbl`).
 - Removed `extrablankline = TRUE` usage from vignettes and tests as part of
   deprecation (#374, #344).
