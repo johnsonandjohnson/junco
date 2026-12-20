@@ -1,6 +1,5 @@
 suppressPackageStartupMessages({
   library(rbmi)
-  library(mockery)
 })
 
 as_analysis <- getFromNamespace("as_analysis", "rbmi")
@@ -185,7 +184,7 @@ test_that("pool function processes and returns combined results", {
   expect_equal(res$pars$param2$df, median(mock_results$param2$df))
 })
 
-test_that("Pool (Rubin) works as expected when se = NA in analysis model", {
+test_that("rbmi_pool (Rubin) works as expected when se = NA in analysis model", {
   # n_samples reduced from 5000 to 500 — Bayes pooling logic doesn't require
   # large N to test correctness; 500 is sufficient and ~10x faster.
   skip_on_cran()
@@ -207,7 +206,8 @@ test_that("Pool (Rubin) works as expected when se = NA in analysis model", {
     results = lapply(
       seq_len(500),
       function(x) runanalysis(sample(vals, size = n, replace = TRUE))
-    )
+    ),
+    fun_name = "rbmi_ancova"
   )
   bayes <- rbmi_pool(results_bayes)
   bayes2 <- rbmi_pool(results_bayes, conf.level = 0.8)
@@ -223,7 +223,7 @@ test_that("Pool (Rubin) works as expected when se = NA in analysis model", {
     pvalue = as.numeric(NA),
     df = NA
   )
-  expect_equal(bayes$pars$p1,  expected_structure)
+  expect_equal(bayes$pars$p1, expected_structure)
   expect_equal(bayes2$pars$p1, expected_structure)
   expect_equal(bayes3$pars$p1, expected_structure)
 
@@ -236,7 +236,8 @@ test_that("Pool (Rubin) works as expected when se = NA in analysis model", {
     results = lapply(
       seq_len(500),
       function(x) runanalysis(sample(vals, size = n, replace = TRUE))
-    )
+    ),
+    fun_name = "rbmi_ancova"
   )
   bayes <- rbmi_pool(results_bayes)
   bayes2 <- rbmi_pool(results_bayes, conf.level = 0.8)
@@ -249,7 +250,7 @@ test_that("Pool (Rubin) works as expected when se = NA in analysis model", {
     pvalue = as.numeric(NA),
     df = NA
   )
-  expect_equal(bayes$pars$p1,  expected_structure2)
+  expect_equal(bayes$pars$p1, expected_structure2)
   expect_equal(bayes2$pars$p1, expected_structure2)
   expect_equal(bayes3$pars$p1, expected_structure2)
 })
