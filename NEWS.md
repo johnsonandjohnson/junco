@@ -9,6 +9,7 @@
 - Added `trim_levels` to `s_proportion_factor()` to optionally drop unused factor levels (#561).
 - Added unstratified `wald` and `waldcc` relative risk methods to `s_relative_risk()`
   and the shared `prop_ratio_wald()` estimator (#533).
+- Added `export_tlg_csv()` to export the data frame representation of a TLG to CSV. Intentionally decoupled from `tt_to_tlgrtf()` so a CSV write failure can never prevent RTF generation. Supports an optional `output_csv_directory` argument; falls back to the RTF directory when the specified directory does not exist.
 
 ### Changed
 - Renamed `h_tidy_pool()` to `h_tidy_pool_vardf()`.
