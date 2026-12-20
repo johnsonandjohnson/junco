@@ -227,10 +227,8 @@ common table layouts.
   : Shortcut Layout Function for Standard Continuous Variable Analysis
 
 - [`rbmi_ancova()`](https://johnsonandjohnson.github.io/junco/reference/rbmi_ancova.md)
-  : Analysis of Covariance
-
-- [`rbmi_ancova_single()`](https://johnsonandjohnson.github.io/junco/reference/rbmi_ancova_single.md)
-  : Implements an Analysis of Covariance (ANCOVA)
+  [`rbmi_ancova_single()`](https://johnsonandjohnson.github.io/junco/reference/rbmi_ancova.md)
+  **\[experimental\]** : Analysis of Covariance
 
 - [`build_formula()`](https://johnsonandjohnson.github.io/junco/reference/build_formula.md)
   : Building Model Formula
@@ -266,10 +264,11 @@ common table layouts.
 
   `MMRM` Analysis
 
-- [`h_tidy_pool()`](https://johnsonandjohnson.github.io/junco/reference/tabulate_rbmi.md)
+- [`tidy(`*`<pool>`*`)`](https://johnsonandjohnson.github.io/junco/reference/tabulate_rbmi.md)
+  [`tidy(`*`<pool_vardf>`*`)`](https://johnsonandjohnson.github.io/junco/reference/tabulate_rbmi.md)
   [`s_rbmi_lsmeans()`](https://johnsonandjohnson.github.io/junco/reference/tabulate_rbmi.md)
   [`a_rbmi_lsmeans()`](https://johnsonandjohnson.github.io/junco/reference/tabulate_rbmi.md)
-  **\[stable\]** : Tabulation of RBMI Results
+  **\[experimental\]** : Tabulation of RBMI Results
 
 - [`tidy(`*`<tern_model>`*`)`](https://johnsonandjohnson.github.io/junco/reference/tabulate_lsmeans.md)
   [`s_lsmeans()`](https://johnsonandjohnson.github.io/junco/reference/tabulate_lsmeans.md)
@@ -282,7 +281,8 @@ common table layouts.
   **\[stable\]** : Helper functions for odds ratio estimation
 
 - [`rbmi_mmrm()`](https://johnsonandjohnson.github.io/junco/reference/rbmi_mmrm.md)
-  : MMRM Analysis for Imputed Datasets
+  [`rbmi_mmrm_single_info()`](https://johnsonandjohnson.github.io/junco/reference/rbmi_mmrm.md)
+  **\[experimental\]** : MMRM Analysis for Imputed Datasets
 
 - [`a_event_free()`](https://johnsonandjohnson.github.io/junco/reference/event_free.md)
   [`s_event_free()`](https://johnsonandjohnson.github.io/junco/reference/event_free.md)
@@ -367,12 +367,9 @@ common table layouts.
 - [`summarize_row_counts()`](https://johnsonandjohnson.github.io/junco/reference/summarize_row_counts.md)
   : Layout Creating Function Adding Row Counts
 
-- [`rbmi_mmrm_single_info()`](https://johnsonandjohnson.github.io/junco/reference/rbmi_mmrm_single_info.md)
-  : Extract Single Visit Information from a Fitted MMRM for Multiple
-  Imputation Analysis
-
 - [`rbmi_pool()`](https://johnsonandjohnson.github.io/junco/reference/rbmi_pool.md)
-  : Pool analysis results obtained from the imputed datasets
+  **\[experimental\]** : Pool analysis results obtained from the imputed
+  datasets
 
 - [`a_cmhrms_j()`](https://johnsonandjohnson.github.io/junco/reference/cmhrms.md)
   [`s_cmhrms_j()`](https://johnsonandjohnson.github.io/junco/reference/cmhrms.md)

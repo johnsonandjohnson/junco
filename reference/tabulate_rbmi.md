@@ -1,13 +1,17 @@
 # Tabulation of RBMI Results
 
-**\[stable\]**
+**\[experimental\]**
 
-These functions can be used to produce tables from RBMI.
+Functions that produce tables from RBMI data.
 
 ## Usage
 
 ``` r
-h_tidy_pool(x, visit_name, group_names)
+# S3 method for class 'pool'
+tidy(x, metadata = c("conf_level", "alternative"), ...)
+
+# S3 method for class 'pool_vardf'
+tidy(x, visits, ...)
 
 s_rbmi_lsmeans(df, .in_ref_col, show_relative = c("reduction", "increase"))
 
@@ -27,19 +31,30 @@ a_rbmi_lsmeans(
 
 - x:
 
-  (`list`)  
-  is a list of pooled object from `rbmi` analysis results. This list
-  includes analysis results, confidence level, hypothesis testing type.
+  (`pool` or `pool_vardf`)  
+  An object returned by
+  [`rbmi::pool()`](https://openpharma.github.io/rbmi/latest-tag/reference/pool.html)
+  (for `tidy.pool()`) or
+  [`rbmi_pool()`](https://johnsonandjohnson.github.io/junco/reference/rbmi_pool.md)
+  (for `tidy.pool_vardf()`).
 
-- visit_name:
+- metadata:
 
-  (`string`)  
-  single visit level.
+  (`character` or `NULL`)  
+  Metadata fields to append as columns. If not `NULL`, must be a unique
+  subset of {`"conf_level"`, `"alternative"`, `"pooling_method"`,
+  `"rubin_df_method"`, `"N_imputed"`}.
 
-- group_names:
+- ...:
+
+  Additional arguments required by the
+  [`tidy()`](https://generics.r-lib.org/reference/tidy.html) generic but
+  currently ignored.
+
+- visits:
 
   (`character`)  
-  group levels.
+  All visit levels. These cannot be reliably inferred from `x`.
 
 - df:
 
@@ -69,10 +84,6 @@ a_rbmi_lsmeans(
   gives information about ancestor split states that is passed by
   `rtables`.
 
-- ...:
-
-  additional arguments for the lower level functions.
-
 - .stats:
 
   (`character`)  
@@ -97,8 +108,29 @@ a_rbmi_lsmeans(
 
 ## Value
 
-- `h_tidy_pool()` returns a `data.frame` with results of pooled analysis
-  for a single visit.
+- `tidy.pool()` returns a `data.frame` with one row per visit and
+  treatment group level, containing:
+
+  - Grouping columns: `visit`, `group`, `group_level_1`, `group_level_2`
+
+  - LS mean statistics: `est_lsm`, `se_lsm`, `lci_lsm`, `uci_lsm`,
+    `pval_lsm`
+
+  - Contrast statistics: `est_contr`, `se_contr`, `lci_contr`,
+    `uci_contr`, `pval_contr`
+
+  - Derived statistics: `relative_reduc` (ratio of contrast estimate to
+    reference LS mean estimate)
+
+  - Optional metadata columns (if requested via `metadata`):
+    `conf_level`, `alternative`, `pooling_method`, `rubin_df_method`,
+    `N_imputed`
+
+&nbsp;
+
+- `tidy.pool_vardf()` returns a `data.frame` containing the pooled
+  analysis results from
+  [`rbmi_pool()`](https://johnsonandjohnson.github.io/junco/reference/rbmi_pool.md).
 
 &nbsp;
 
@@ -107,24 +139,28 @@ a_rbmi_lsmeans(
 
 ## Functions
 
-- `h_tidy_pool()`: Helper function to produce data frame with results of
-  pool for a single visit.
+- `tidy(pool)`: Specific method for
+  [`generics::tidy()`](https://generics.r-lib.org/reference/tidy.html)
+  (re-exported by
+  [`broom::tidy()`](https://generics.r-lib.org/reference/tidy.html)) to
+  extract and reshape pooled results from
+  [`rbmi::pool()`](https://openpharma.github.io/rbmi/latest-tag/reference/pool.html)
+  into a wide `data.frame`. Combines least-squares (LS) means, treatment
+  contrasts, relative reduction estimates, and optional pooling metadata
+  across visits.
+
+- `tidy(pool_vardf)`: Specific method for
+  [`generics::tidy()`](https://generics.r-lib.org/reference/tidy.html)
+  (re-exported by
+  [`broom::tidy()`](https://generics.r-lib.org/reference/tidy.html)) to
+  extract and reshape pooled results from
+  [`rbmi_pool()`](https://johnsonandjohnson.github.io/junco/reference/rbmi_pool.md)
+  into a wide `data.frame`. Combines least-squares (LS) means, treatment
+  contrasts, relative reduction estimates, and optional variance
+  elements and degrees-of-freedom components across visits.
 
 - `s_rbmi_lsmeans()`: Statistics function which is extracting estimates
   from a tidied RBMI results data frame.
 
 - `a_rbmi_lsmeans()`: Formatted Analysis function which is used as
   `afun`.
-
-## Note
-
-These functions have been forked from `tern.rbmi`. Additional features
-are:
-
-- Additional `ref_path` argument.
-
-- Extraction of variance statistics in the
-  [`tidy()`](https://generics.r-lib.org/reference/tidy.html) method.
-
-- Adapted to `rbmi` forked functions update with more than two treatment
-  groups.

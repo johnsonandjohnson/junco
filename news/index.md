@@ -26,6 +26,20 @@
 
 #### Changed
 
+- Renamed `h_tidy_pool()` to `h_tidy_pool_vardf()`.
+- Renamed
+  [`tidy.pool()`](https://johnsonandjohnson.github.io/junco/reference/tabulate_rbmi.md)
+  to
+  [`tidy.pool_vardf()`](https://johnsonandjohnson.github.io/junco/reference/tabulate_rbmi.md)
+  (handles objects of class `pool_vardf`) and added new
+  [`tidy.pool()`](https://johnsonandjohnson.github.io/junco/reference/tabulate_rbmi.md)
+  (handles objects of class `pool`).
+- [`rbmi_pool()`](https://johnsonandjohnson.github.io/junco/reference/rbmi_pool.md)
+  now returns an object of class `pool_vardf` (previously `pool`) and
+  handles only the results of analyses performed using
+  [`rbmi_ancova()`](https://johnsonandjohnson.github.io/junco/reference/rbmi_ancova.md)
+  or
+  [`rbmi_mmrm()`](https://johnsonandjohnson.github.io/junco/reference/rbmi_mmrm.md).
 - Updated
   [`insert_blank_line()`](https://johnsonandjohnson.github.io/junco/reference/insert_blank_line.md)
   to pass additional layout arguments to

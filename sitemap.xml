@@ -33,12 +33,15 @@
 <url><loc>https://johnsonandjohnson.github.io/junco/reference/a_two_tier.html</loc></url>
 <url><loc>https://johnsonandjohnson.github.io/junco/reference/ac_blank_line.html</loc></url>
 <url><loc>https://johnsonandjohnson.github.io/junco/reference/analyze_values.html</loc></url>
+<url><loc>https://johnsonandjohnson.github.io/junco/reference/assert_rbmi_pool_df.html</loc></url>
+<url><loc>https://johnsonandjohnson.github.io/junco/reference/assert_response_table.html</loc></url>
 <url><loc>https://johnsonandjohnson.github.io/junco/reference/bspt_pruner.html</loc></url>
 <url><loc>https://johnsonandjohnson.github.io/junco/reference/build_formula.html</loc></url>
 <url><loc>https://johnsonandjohnson.github.io/junco/reference/c_proportion_logical.html</loc></url>
 <url><loc>https://johnsonandjohnson.github.io/junco/reference/c_row_counts.html</loc></url>
 <url><loc>https://johnsonandjohnson.github.io/junco/reference/c_row_counts_alt.html</loc></url>
 <url><loc>https://johnsonandjohnson.github.io/junco/reference/categorize_pval.html</loc></url>
+<url><loc>https://johnsonandjohnson.github.io/junco/reference/check_alt_df_full.html</loc></url>
 <url><loc>https://johnsonandjohnson.github.io/junco/reference/check_wrap_nobreak.html</loc></url>
 <url><loc>https://johnsonandjohnson.github.io/junco/reference/cmhrms.html</loc></url>
 <url><loc>https://johnsonandjohnson.github.io/junco/reference/cmp_cfun.html</loc></url>
@@ -115,9 +118,7 @@
 <url><loc>https://johnsonandjohnson.github.io/junco/reference/proposal_argument_convention.html</loc></url>
 <url><loc>https://johnsonandjohnson.github.io/junco/reference/rbmi_analyse.html</loc></url>
 <url><loc>https://johnsonandjohnson.github.io/junco/reference/rbmi_ancova.html</loc></url>
-<url><loc>https://johnsonandjohnson.github.io/junco/reference/rbmi_ancova_single.html</loc></url>
 <url><loc>https://johnsonandjohnson.github.io/junco/reference/rbmi_mmrm.html</loc></url>
-<url><loc>https://johnsonandjohnson.github.io/junco/reference/rbmi_mmrm_single_info.html</loc></url>
 <url><loc>https://johnsonandjohnson.github.io/junco/reference/rbmi_pool.html</loc></url>
 <url><loc>https://johnsonandjohnson.github.io/junco/reference/real_add_overall_facet.html</loc></url>
 <url><loc>https://johnsonandjohnson.github.io/junco/reference/relative_risk.html</loc></url>
@@ -163,7 +164,6 @@
 <url><loc>https://johnsonandjohnson.github.io/junco/reference/tern_default_stats_formats_labels.html</loc></url>
 <url><loc>https://johnsonandjohnson.github.io/junco/reference/test_proportion_diff_mf.html</loc></url>
 <url><loc>https://johnsonandjohnson.github.io/junco/reference/theme_docx_default_j.html</loc></url>
-<url><loc>https://johnsonandjohnson.github.io/junco/reference/tidy.pool.html</loc></url>
 <url><loc>https://johnsonandjohnson.github.io/junco/reference/tt_to_flextable_j.html</loc></url>
 <url><loc>https://johnsonandjohnson.github.io/junco/reference/tt_to_tbldf.html</loc></url>
 <url><loc>https://johnsonandjohnson.github.io/junco/reference/tt_to_tlgrtf.html</loc></url>

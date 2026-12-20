@@ -1,6 +1,18 @@
 # Pool analysis results obtained from the imputed datasets
 
-Pool analysis results obtained from the imputed datasets
+**\[experimental\]**
+
+This function has been forked from
+[`rbmi::pool()`](https://openpharma.github.io/rbmi/latest-tag/reference/pool.html)
+and extends its functionality to support pooling of additional variance
+and degrees-of-freedom components.
+
+This function can only be used if the analysis was performed using
+[`rbmi_ancova()`](https://johnsonandjohnson.github.io/junco/reference/rbmi_ancova.md)
+or
+[`rbmi_mmrm()`](https://johnsonandjohnson.github.io/junco/reference/rbmi_mmrm.md).
+Otherwise, use
+[`rbmi::pool()`](https://openpharma.github.io/rbmi/latest-tag/reference/pool.html).
 
 ## Usage
 
@@ -17,7 +29,12 @@ rbmi_pool(
 
 - results:
 
-  an analysis object created by analyse().
+  an analysis object created by
+  [`rbmi::analyse()`](https://openpharma.github.io/rbmi/latest-tag/reference/analyse.html)
+  with analysis function
+  [`rbmi_ancova()`](https://johnsonandjohnson.github.io/junco/reference/rbmi_ancova.md)
+  or
+  [`rbmi_mmrm()`](https://johnsonandjohnson.github.io/junco/reference/rbmi_mmrm.md).
 
 - conf.level:
 
@@ -39,9 +56,9 @@ rbmi_pool(
 
 ## Value
 
-A list of class `pool`.
+An object of class `pool_vardf`.
 
-## Details
+## See also
 
-This has been forked from the `rbmi` package, mainly to support in
-addition the pooling of variance estimates. See pool() for more details.
+[`rbmi_ancova()`](https://johnsonandjohnson.github.io/junco/reference/rbmi_ancova.md),
+[`rbmi_mmrm()`](https://johnsonandjohnson.github.io/junco/reference/rbmi_mmrm.md)
