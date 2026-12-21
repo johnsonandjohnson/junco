@@ -63,10 +63,7 @@ safe_prune_table <- function(
 #' @param  cols    (`character`)\cr column path (character or integer (column indices))
 #' @param  cat_include     (`character`)\cr Category to be considered for pruning
 #' @param  cat_exclude (`character`)\cr Category to be excluded from pruning
-#' @param  risk_col_paths (`character`)\cr One or more column path strings that identify
-#' risk-difference columns to exclude from count/percentage processing. Each string is
-#' matched against any element of a column's path using exact equality. When `NULL`
-#' (default), detection falls back to the built-in pattern match in `is_risk_col()`.
+#' @inheritParams is_risk_col
 #' @export
 #'
 #' @examples
@@ -218,10 +215,7 @@ count_pruner <- function(count = 0, cat_include = NULL, cat_exclude = NULL, cols
 #' @param  only_more_often    (`logical`)\cr TRUE: Only consider when column pct is more often
 #' than control. FALSE: Also select a row where column pct is less often than
 #' control and abs(diff) above threshold
-#' @param  risk_col_paths (`character`)\cr One or more column path strings that identify
-#' risk-difference columns to exclude from count/percentage processing. Each string is
-#' matched against any element of a column's path using exact equality. When `NULL`
-#' (default), detection falls back to the built-in pattern match in `is_risk_col()`.
+#' @inheritParams is_risk_col
 #'
 #' @export
 #'
@@ -297,6 +291,70 @@ count_pruner <- function(count = 0, cat_include = NULL, cat_exclude = NULL, cols
 #' )
 #'
 #' result
+#'
+#' # --- risk_col_paths examples ---
+#'
+#' # Setup for risk_col_paths examples
+#' adsl_ex <- create_colspan_var(
+#'   ex_adsl,
+#'   non_active_grp = "B: Placebo",
+#'   non_active_grp_span_lbl = " ",
+#'   active_grp_span_lbl = "Active Study Agent",
+#'   colspan_var = "colspan_trt",
+#'   trt_var = "ARM"
+#' )
+#' map_ex <- create_colspan_map(
+#'   adsl_ex,
+#'   non_active_grp = "B: Placebo",
+#'   non_active_grp_span_lbl = " ",
+#'   active_grp_span_lbl = "Active Study Agent",
+#'   colspan_var = "colspan_trt",
+#'   trt_var = "ARM"
+#' )
+#' adae_ex <- merge(ex_adae, adsl_ex[, c("USUBJID", "colspan_trt")], by = "USUBJID")
+#'
+#' lyt_ex <- basic_table(show_colcounts = TRUE) |>
+#'   grouped_cols_w_diffs(map_ex, diffs_label = "Risk Difference (%) (95% CI)") |>
+#'   analyze(
+#'     "AEDECOD",
+#'     afun = a_freq_j,
+#'     extra_args = list(
+#'       denom = "n_altdf", riskdiff = TRUE,
+#'       method = "wald", .stats = "count_unique_fraction"
+#'     )
+#'   )
+#' tbl_ex <- build_table(lyt_ex, adae_ex, alt_counts_df = adsl_ex)
+#'
+#' # Built-in pattern catches "Risk Difference (%) (95% CI)" — no risk_col_paths needed
+#' safe_prune_table(tbl_ex, bspt_pruner(fraction = 0.05, cols = NULL))
+#'
+#' # Arbitrary diffs_label not caught by built-in pattern — supply risk_col_paths
+#' lyt_custom <- basic_table(show_colcounts = TRUE) |>
+#'   grouped_cols_w_diffs(map_ex, diffs_label = "Treatment Comparisons") |>
+#'   analyze(
+#'     "AEDECOD",
+#'     afun = a_freq_j,
+#'     extra_args = list(
+#'       denom = "n_altdf", riskdiff = TRUE,
+#'       method = "wald", .stats = "count_unique_fraction"
+#'     )
+#'   )
+#' tbl_custom <- build_table(lyt_custom, adae_ex, alt_counts_df = adsl_ex)
+#'
+#' safe_prune_table(
+#'   tbl_custom,
+#'   bspt_pruner(fraction = 0.05, cols = NULL, risk_col_paths = "Treatment Comparisons")
+#' )
+#'
+#' # Multiple risk_col_paths values
+#' safe_prune_table(
+#'   tbl_custom,
+#'   bspt_pruner(
+#'     fraction = 0.05,
+#'     cols = NULL,
+#'     risk_col_paths = c("Treatment Comparisons", "My Custom Diff Label")
+#'   )
+#' )
 #' @rdname bspt_pruner
 #' @returns  Function that can be utilized as pruning function in prune_table.
 #'
@@ -412,9 +470,11 @@ bspt_pruner <- function(
         }
 
         # check if control group column was also present in main column selector
-        colid0 <- which(sapply(colpaths, function(x) {
-          all(x == colpaths0)
-        }))
+        colid0 <- which(vapply(
+          colpaths[cp_nonrelrisk],
+          function(x) identical(x, colpaths0),
+          logical(1)
+        ))
 
         pctdiffs <- pcts - pct0
 
@@ -465,9 +525,23 @@ lst_slicer <- function(lst, ind, type) {
 }
 
 
-# pth: character vector representing a single column path
-# risk_col_paths: NULL or character vector of identifiers provided by the caller
-# regex: whether risk_col_paths should be interpreted as regular expressions
+#' @title Detect Risk-Difference Columns
+#' @description
+#' Internal helper used by `bspt_pruner()` and `count_pruner()` to determine
+#' whether a column path represents a risk-difference column that should be
+#' excluded from standard count/percentage processing.
+#' @param pth (`character`)\cr Character vector representing a single column path
+#' as returned by `col_paths()`.
+#' @param risk_col_paths (`character`)\cr One or more column path strings
+#' identifying risk-difference columns to exclude from count/percentage
+#' processing. Each string is matched against any element of a column's
+#' path using case-insensitive exact or substring matching by default.
+#' When `NULL`, detection falls back to the built-in pattern match.
+#' @param regex (`logical`)\cr Whether `risk_col_paths` strings should be
+#' interpreted as regular expressions. Defaults to `FALSE` (exact match).
+#' @return `TRUE` if the column path is identified as a risk-difference column,
+#' `FALSE` otherwise.
+#' @keywords internal
 is_risk_col <- function(pth, risk_col_paths = NULL, regex = FALSE) {
   if (length(pth) == 0) return(FALSE)
   pth_norm <- tolower(trimws(as.character(pth)))

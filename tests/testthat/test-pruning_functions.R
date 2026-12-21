@@ -689,3 +689,65 @@ testthat::test_that(
     )
   }
 )
+
+testthat::test_that(
+  "bspt_pruner risk_col_paths accepts multiple values",
+  {
+    adsl <- create_colspan_var(
+      ex_adsl,
+      non_active_grp = "B: Placebo",
+      non_active_grp_span_lbl = " ",
+      active_grp_span_lbl = "Active Study Agent",
+      colspan_var = "colspan_trt",
+      trt_var = "ARM"
+    )
+
+    map <- create_colspan_map(
+      adsl,
+      non_active_grp = "B: Placebo",
+      non_active_grp_span_lbl = " ",
+      active_grp_span_lbl = "Active Study Agent",
+      colspan_var = "colspan_trt",
+      trt_var = "ARM"
+    )
+
+    adae <- merge(
+      ex_adae,
+      adsl[, c("USUBJID", "colspan_trt")],
+      by = "USUBJID"
+    )
+
+    lyt <- basic_table(show_colcounts = TRUE) |>
+      grouped_cols_w_diffs(
+        map,
+        diffs_label = "My Custom Diff Label"
+      ) |>
+      analyze(
+        "AEDECOD",
+        afun = a_freq_j,
+        extra_args = list(
+          denom = "n_altdf",
+          riskdiff = TRUE,
+          method = "wald",
+          .stats = "count_unique_fraction"
+        )
+      )
+
+    tbl <- build_table(
+      lyt,
+      adae,
+      alt_counts_df = adsl
+    )
+
+    expect_no_error(
+      safe_prune_table(
+        tbl,
+        bspt_pruner(
+          fraction = 0.05,
+          cols = NULL,
+          risk_col_paths = c("Treatment Comparisons", "My Custom Diff Label")
+        )
+      )
+    )
+  }
+)
