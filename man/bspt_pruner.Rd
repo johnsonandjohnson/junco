@@ -11,7 +11,8 @@ bspt_pruner(
   control = NULL,
   diff_from_control = NULL,
   only_more_often = TRUE,
-  cols = c("TRT01A")
+  cols = c("TRT01A"),
+  risk_col_paths = NULL
 )
 }
 \arguments{
@@ -32,6 +33,12 @@ than control. FALSE: Also select a row where column pct is less often than
 control and abs(diff) above threshold}
 
 \item{cols}{(\code{character})\cr Column path.}
+
+\item{risk_col_paths}{(\code{character})\cr One or more column path strings
+identifying risk-difference columns to exclude from count/percentage
+processing. Each string is matched against any element of a column's
+path using case-insensitive exact or substring matching by default.
+When \code{NULL}, detection falls back to the built-in pattern match.}
 }
 \value{
 Function that can be utilized as pruning function in prune_table.
@@ -113,4 +120,68 @@ result <- prune_table(
 )
 
 result
+
+# --- risk_col_paths examples ---
+
+# Setup for risk_col_paths examples
+adsl_ex <- create_colspan_var(
+  ex_adsl,
+  non_active_grp = "B: Placebo",
+  non_active_grp_span_lbl = " ",
+  active_grp_span_lbl = "Active Study Agent",
+  colspan_var = "colspan_trt",
+  trt_var = "ARM"
+)
+map_ex <- create_colspan_map(
+  adsl_ex,
+  non_active_grp = "B: Placebo",
+  non_active_grp_span_lbl = " ",
+  active_grp_span_lbl = "Active Study Agent",
+  colspan_var = "colspan_trt",
+  trt_var = "ARM"
+)
+adae_ex <- merge(ex_adae, adsl_ex[, c("USUBJID", "colspan_trt")], by = "USUBJID")
+
+lyt_ex <- basic_table(show_colcounts = TRUE) |>
+  grouped_cols_w_diffs(map_ex, diffs_label = "Risk Difference (\%) (95\% CI)") |>
+  analyze(
+    "AEDECOD",
+    afun = a_freq_j,
+    extra_args = list(
+      denom = "n_altdf", riskdiff = TRUE,
+      method = "wald", .stats = "count_unique_fraction"
+    )
+  )
+tbl_ex <- build_table(lyt_ex, adae_ex, alt_counts_df = adsl_ex)
+
+# Built-in pattern catches "Risk Difference (\%) (95\% CI)" — no risk_col_paths needed
+safe_prune_table(tbl_ex, bspt_pruner(fraction = 0.05, cols = NULL))
+
+# Arbitrary diffs_label not caught by built-in pattern — supply risk_col_paths
+lyt_custom <- basic_table(show_colcounts = TRUE) |>
+  grouped_cols_w_diffs(map_ex, diffs_label = "Treatment Comparisons") |>
+  analyze(
+    "AEDECOD",
+    afun = a_freq_j,
+    extra_args = list(
+      denom = "n_altdf", riskdiff = TRUE,
+      method = "wald", .stats = "count_unique_fraction"
+    )
+  )
+tbl_custom <- build_table(lyt_custom, adae_ex, alt_counts_df = adsl_ex)
+
+safe_prune_table(
+  tbl_custom,
+  bspt_pruner(fraction = 0.05, cols = NULL, risk_col_paths = "Treatment Comparisons")
+)
+
+# Multiple risk_col_paths values
+safe_prune_table(
+  tbl_custom,
+  bspt_pruner(
+    fraction = 0.05,
+    cols = NULL,
+    risk_col_paths = c("Treatment Comparisons", "My Custom Diff Label")
+  )
+)
 }
