@@ -18,6 +18,8 @@ ac_blank_line <- function(df, labelstr = "") {
 #' a dot in front of its name. However, this likely won't work with parallelisation across
 #' multiple threads and also causes non-reproducibility of the resulting `rtables`
 #' object. Therefore also a custom table name can be used.
+#' @param ... Additional arguments passed to [rtables::analyze()]. This can be used to
+#'   control layout placement, for example with `nested` or `at_sibling`.
 #'
 #' @return The modified layout now including a blank line after the current
 #'   row content.
@@ -41,7 +43,7 @@ ac_blank_line <- function(df, labelstr = "") {
 #'     )
 #'   })
 #' build_table(lyt, ADSL)
-insert_blank_line <- function(lyt, table_names = NULL) {
+insert_blank_line <- function(lyt, table_names = NULL, ...) {
   varnames_rows <- vars_in_layout(lyt@row_layout)
   checkmate::assert_character(varnames_rows, min.len = 1L)
   last_varname_rows <- utils::tail(varnames_rows, 1L)
@@ -72,7 +74,8 @@ insert_blank_line <- function(lyt, table_names = NULL) {
     vars = last_varname_rows,
     afun = ac_blank_line,
     show_labels = "hidden",
-    table_names = this_table_name
+    table_names = this_table_name,
+    ...
   )
 }
 

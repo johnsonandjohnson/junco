@@ -9,7 +9,10 @@ s_proportion_factor(
   .alt_df,
   use_alt_counts = TRUE,
   show_total = c("none", "top", "bottom"),
-  total_label = "Total"
+  total_label = "Total",
+  trim_levels = FALSE,
+  .df_row = NULL,
+  .var = NULL
 )
 }
 \arguments{
@@ -24,9 +27,17 @@ If not, then the number of non-missing values in \code{x} is used.}
 of the factor levels.}
 
 \item{total_label}{(\code{string})\cr which label to use for the optional total level.}
+
+\item{trim_levels}{(\code{flag})\cr whether to drop factor levels not observed in the
+current row group across all columns. Requires \code{.df_row} and \code{.var}.}
+
+\item{.df_row}{(\code{data.frame})\cr data in the current row group, before column splitting.}
+
+\item{.var}{(\code{string})\cr name of the factor variable in \code{.df_row}.}
 }
 \value{
-The \code{\link[rtables:in_rows]{rtables::in_rows()}} result with the proportion statistics.
+The \code{\link[rtables:in_rows]{rtables::in_rows()}} result with the proportion statistics, or
+\code{NULL} if no levels are observed and no total row is requested.
 }
 \description{
 A simple statistics function which prepares the numbers with percentages

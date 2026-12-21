@@ -1,30 +1,190 @@
 #' Tabulation of RBMI Results
 #'
-#' @description `r lifecycle::badge('stable')`
+#' @description `r lifecycle::badge('experimental')`
 #'
-#' These functions can be used to produce tables from RBMI.
+#' Functions that produce tables from RBMI data.
 #'
 #' @name tabulate_rbmi
 #'
-#' @note These functions have been forked from `tern.rbmi`. Additional features are:
+#' @param x (`pool` or `pool_vardf`)\cr An object returned by [rbmi::pool()]
+#'   (for `tidy.pool()`) or [rbmi_pool()] (for `tidy.pool_vardf()`).
 #'
-#' * Additional `ref_path` argument.
-#' * Extraction of variance statistics in the `tidy()` method.
-#' * Adapted to `rbmi` forked functions update with more than two treatment groups.
 NULL
 
-#' @describeIn tabulate_rbmi Helper function to produce data frame with results
-#'   of pool for a single visit.
+#' @describeIn tabulate_rbmi
+#' Specific method for [generics::tidy()] (re-exported by [broom::tidy()]) to
+#' extract and reshape pooled results from [rbmi::pool()] into a wide
+#' `data.frame`.
+#' Combines least-squares (LS) means, treatment contrasts, relative reduction
+#' estimates, and optional pooling metadata across visits.
 #'
-#' @param x (`list`)\cr is a list of pooled object from `rbmi` analysis results.
-#'   This list includes analysis results, confidence level, hypothesis testing type.
+#' @method tidy pool
+#'
+#' @param metadata (`character` or `NULL`)\cr Metadata fields to append as
+#'   columns. If not `NULL`, must be a unique subset of \{`"conf_level"`,
+#'   `"alternative"`, `"pooling_method"`, `"rubin_df_method"`, `"N_imputed"`\}.
+#' @param ... Additional arguments required by the `tidy()` generic but
+#'   currently ignored.
+#'
+#' @return
+#' * `tidy.pool()` returns a `data.frame` with one row per visit and treatment
+#'   group level, containing:
+#'   * Grouping columns: `visit`, `group`, `group_level_1`, `group_level_2`
+#'   * LS mean statistics: `est_lsm`, `se_lsm`, `lci_lsm`, `uci_lsm`, `pval_lsm`
+#'   * Contrast statistics: `est_contr`, `se_contr`, `lci_contr`, `uci_contr`,
+#'     `pval_contr`
+#'   * Derived statistics: `relative_reduc` (ratio of contrast estimate to
+#'     reference LS mean estimate)
+#'   * Optional metadata columns (if requested via `metadata`): `conf_level`,
+#'     `alternative`, `pooling_method`, `rubin_df_method`, `N_imputed`
+#'
+#' @importFrom generics tidy
+#' @export
+tidy.pool <- function(x, metadata = c("conf_level", "alternative"), ...) {
+  checkmate::assert_class(x, "pool")
+  checkmate::assert_character(metadata, unique = TRUE, null.ok = TRUE)
+  checkmate::assert_subset(
+    metadata,
+    choices = c("conf_level", "alternative", "pooling_method", "rubin_df_method", "N_imputed")
+  )
+
+  df <- as.data.frame(x)
+  assert_rbmi_pool_df(df)
+
+  # 1. Split the dataset into lsm and contrast subsets.
+  lsm_cols <- c("visit", "group", "group_level_1", "est", "se", "lci", "uci", "pval")
+  is_lsm <- df$estimate_type == "lsm"
+  is_contr <- df$estimate_type == "contrast"
+
+  lsm_df <- df[is_lsm, lsm_cols, drop = FALSE]
+  contrast_df <- df[is_contr, c(lsm_cols, "group_level_2"), drop = FALSE]
+
+  # 2. Join lsm and contrast.
+  lsm_contrast_df <- merge(
+    x = lsm_df,
+    y = contrast_df,
+    by = c("visit", "group", "group_level_1"),
+    suffixes = c("_lsm", "_contr"),
+    all = TRUE
+  )
+
+  # 3. Add relative_reduc stat.
+  ref_est <- unique(lsm_df[, c("visit", "group", "group_level_1", "est")])
+  colnames(ref_est)[3L] <- "group_level_2"
+  colnames(ref_est)[4L] <- "ref_est"
+
+  result <- merge(
+    lsm_contrast_df,
+    ref_est,
+    by = c("visit", "group", "group_level_2"),
+    all.x = TRUE
+  )
+
+  result$relative_reduc <- result$est_contr / result$ref_est
+  result$ref_est <- NULL
+
+  # Order columns.
+  group_cols <- sort(grep("^group", names(result), value = TRUE))
+  other_cols <- setdiff(names(result), c("visit", group_cols))
+  result <- result[, c("visit", group_cols, other_cols), drop = FALSE]
+
+  # 4. Add metadata.
+  if ("conf_level" %in% metadata) {
+    result$conf_level <- x$conf.level
+  }
+  if ("alternative" %in% metadata) {
+    result$alternative <- x$alternative
+  }
+  if ("pooling_method" %in% metadata) {
+    result$pooling_method <- x$method
+  }
+  if ("rubin_df_method" %in% metadata) {
+    result$rubin_df_method <- x$rubin_df_method
+  }
+  if ("N_imputed" %in% metadata) {
+    result$N_imputed <- x$N
+  }
+
+  # Temporary just to match s_rbmi_lsmeans(), which we plan to remove
+  # in favor of s_lsmeans().
+  result$group <- NULL
+  names(result)[names(result) == "group_level_1"] <- "group"
+  names(result)[names(result) == "est_lsm"] <- "est"
+  names(result)[names(result) == "se_lsm"] <- "se_est"
+  names(result)[names(result) == "lci_lsm"] <- "lower_cl_est"
+  names(result)[names(result) == "uci_lsm"] <- "upper_cl_est"
+  names(result)[names(result) == "lci_contr"] <- "lower_cl_contr"
+  names(result)[names(result) == "uci_contr"] <- "upper_cl_contr"
+  names(result)[names(result) == "pval_contr"] <- "p_value"
+
+  result
+}
+
+#' @describeIn tabulate_rbmi
+#' Specific method for [generics::tidy()] (re-exported by [broom::tidy()]) to
+#' extract and reshape pooled results from [rbmi_pool()] into a wide
+#' `data.frame`.
+#' Combines least-squares (LS) means, treatment contrasts, relative reduction
+#' estimates, and optional variance elements and degrees-of-freedom components
+#' across visits.
+#'
+#' @param visits (`character`)\cr All visit levels. These cannot be reliably
+#'   inferred from `x`.
+#'
+#' @return
+#' * `tidy.pool_vardf()` returns a `data.frame` containing the pooled analysis
+#'   results from [rbmi_pool()].
+#'
+#' @importFrom generics tidy
+#' @export
+tidy.pool_vardf <- function(x, visits, ...) {
+  checkmate::assert_class(x, "pool_vardf")
+  checkmate::assert_character(visits)
+
+  ls_raw <- x$pars
+
+  has_lsm <- grepl("^lsm_", names(ls_raw))
+  has_first_visit <- grepl(paste0("_", visits[1]), names(ls_raw), fixed = TRUE)
+  is_lsm_first_visit <- has_lsm & has_first_visit
+
+  group_names <- names(ls_raw)[is_lsm_first_visit]
+  group_names <- gsub(pattern = "^lsm_", replacement = "", x = group_names)
+  group_names <- gsub(pattern = paste0("_", visits[1]), replacement = "", x = group_names, fixed = TRUE)
+
+  spl <- rep(visits, each = length(ls_raw) / length(visits))
+
+  ls_split <- split(ls_raw, spl)
+
+  ls_df <- mapply(
+    FUN = h_tidy_pool_vardf,
+    x = ls_split,
+    visit_name = visits,
+    MoreArgs = list(group_names = group_names),
+    SIMPLIFY = FALSE
+  )
+
+  result <- do.call(rbind, unname(ls_df))
+
+  result$visit <- factor(result$visit, levels = visits)
+  result$group <- factor(result$group, levels = group_names)
+  result$conf_level <- x$conf.level
+
+  result
+}
+
+#' @noRd
+#'
+#' @describeIn tabulate_rbmi
+#' Helper function for tidy.pool_vardf() that handles a single visit.
+#'
+#' @param x (`list`)\cr is a list of pooled object from [rbmi_pool()] analysis
+#'   results. This list includes analysis results, confidence level, hypothesis
+#'   testing type.
 #' @param visit_name (`string`)\cr single visit level.
 #' @param group_names (`character`)\cr group levels.
-#' @return
-#' * `h_tidy_pool()` returns a `data.frame` with results of pooled analysis for a single visit.
 #'
-#' @export
-h_tidy_pool <- function(x, visit_name, group_names) {
+#' @keywords internal
+h_tidy_pool_vardf <- function(x, visit_name, group_names) {
   checkmate::assert_list(x)
   checkmate::assert_string(visit_name)
   checkmate::assert_character(group_names)
@@ -89,50 +249,6 @@ h_tidy_pool <- function(x, visit_name, group_names) {
     stringsAsFactors = FALSE
   )
   rbind(df_ref, df_alt)
-}
-
-#' Helper method (for [`broom::tidy()`]) to prepare a data frame from an
-#'   `pool` `rbmi` object containing the LS means and contrasts and multiple visits
-#'
-#' @method tidy pool
-#' @param x (`pool`) is a list of pooled object from `rbmi` analysis results. This list includes
-#' analysis results, confidence level, hypothesis testing type.
-#' @param visits (`character`)\cr all visit levels. Otherwise too hard to guess this.
-#' @param ... Additional arguments. Not used. Needed to match generic signature only.
-#' @importFrom generics tidy
-#' @export
-#' @keywords internal
-#' @return A `data.frame`.
-tidy.pool <- function(x, visits, ...) {
-  ls_raw <- x$pars
-
-  has_lsm <- grepl("^lsm_", names(ls_raw))
-  has_first_visit <- grepl(paste0("_", visits[1]), names(ls_raw), fixed = TRUE)
-  is_lsm_first_visit <- has_lsm & has_first_visit
-
-  group_names <- names(ls_raw)[is_lsm_first_visit]
-  group_names <- gsub(pattern = "^lsm_", replacement = "", x = group_names)
-  group_names <- gsub(pattern = paste0("_", visits[1]), replacement = "", x = group_names, fixed = TRUE)
-
-  spl <- rep(visits, each = length(ls_raw) / length(visits))
-
-  ls_split <- split(ls_raw, spl)
-
-  ls_df <- mapply(
-    FUN = h_tidy_pool,
-    x = ls_split,
-    visit_name = visits,
-    MoreArgs = list(group_names = group_names),
-    SIMPLIFY = FALSE
-  )
-
-  result <- do.call(rbind, unname(ls_df))
-
-  result$visit <- factor(result$visit, levels = visits)
-  result$group <- factor(result$group, levels = group_names)
-  result$conf_level <- x$conf.level
-
-  result
 }
 
 #' @describeIn tabulate_rbmi Statistics function which is extracting estimates
