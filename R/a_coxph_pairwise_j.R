@@ -4,16 +4,13 @@
 #' a global reference column specified by `ref_path`. This allows comparisons
 #' across stacked column headers.
 #'
-#' @param df (`data.frame`)\cr Input data.
-#' @param .var (`string`)\cr Name of the time-to-event variable.
-#' @param .df_row (`data.frame` or `NULL`)\cr Current row data, used by tern
-#'   for automatic formatting.
-#' @param ref_path (`character`)\cr Path to the reference group; see [get_ref_info()].
-#' @param .spl_context (`data.frame`)\cr Split context supplied by `rtables`.
+#' @inheritParams tern::a_coxph_pairwise
+#' @inheritParams proposal_argument_convention
 #' @param ... Additional arguments passed to [tern::a_coxph_pairwise()],
 #'   including `is_event`, `strata`, `control`, and formatting options.
 #'
-#' @return A formatted [rtables::in_rows()] result.
+#' @return The list corresponding to [tern::s_coxph_pairwise] with formatted
+#'   [rtables::CellValue()].
 #' @export
 #'
 #' @examples

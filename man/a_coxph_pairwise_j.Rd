@@ -7,22 +7,24 @@
 a_coxph_pairwise_j(df, .var, .df_row = NULL, ref_path, .spl_context, ...)
 }
 \arguments{
-\item{df}{(\code{data.frame})\cr Input data.}
+\item{df}{(\code{data.frame})\cr data set containing all analysis variables.}
 
-\item{.var}{(\code{string})\cr Name of the time-to-event variable.}
+\item{.var}{(\code{string})\cr single variable name that is passed by \code{rtables} when requested
+by a statistics function.}
 
-\item{.df_row}{(\code{data.frame} or \code{NULL})\cr Current row data, used by tern
-for automatic formatting.}
+\item{.df_row}{(\code{data.frame} or \code{NULL})\cr data for the current row, supplied by \code{rtables} for automatic formatting.}
 
-\item{ref_path}{(\code{character})\cr Path to the reference group; see \code{\link[=get_ref_info]{get_ref_info()}}.}
+\item{ref_path}{(\code{character})\cr global reference group specification, see \code{\link[=get_ref_info]{get_ref_info()}}.}
 
-\item{.spl_context}{(\code{data.frame})\cr Split context supplied by \code{rtables}.}
+\item{.spl_context}{(\code{data.frame})\cr gives information about ancestor split states
+that is passed by \code{rtables}.}
 
 \item{...}{Additional arguments passed to \code{\link[tern:a_coxph_pairwise]{tern::a_coxph_pairwise()}},
 including \code{is_event}, \code{strata}, \code{control}, and formatting options.}
 }
 \value{
-A formatted \code{\link[rtables:in_rows]{rtables::in_rows()}} result.
+The list corresponding to \link[tern:s_coxph_pairwise]{tern::s_coxph_pairwise} with formatted
+\code{\link[rtables:CellValue]{rtables::CellValue()}}.
 }
 \description{
 A formatted analysis function adapting \code{\link[tern:a_coxph_pairwise]{tern::a_coxph_pairwise()}} to use
