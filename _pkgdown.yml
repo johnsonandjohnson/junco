@@ -33,6 +33,7 @@ reference:
     contents:
     - column_stats
     - a_combo_prop_diff_pval_mf
+    - a_coxph_pairwise_j
     - a_eair100_j
     - a_diff_means
     - a_freq_combos_j

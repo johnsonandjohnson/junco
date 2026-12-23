@@ -77,6 +77,8 @@ Suggests:
     dplyr,
     ratesci (>= 1.1.0),
     random.cdisc.data
+Remotes:
+    pharmaverse/tern@main
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.2
