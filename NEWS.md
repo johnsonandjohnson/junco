@@ -6,6 +6,7 @@
   treatment group (#538).
 
 ### Added
+- Added `a_coxph_pairwise_j()` for pairwise Cox analyses with a global reference column (#566).
 - Added `trim_levels` to `s_proportion_factor()` to optionally drop unused factor levels (#561).
 - Added unstratified `wald` and `waldcc` relative risk methods to `s_relative_risk()`
   and the shared `prop_ratio_wald()` estimator (#533).
