@@ -66,14 +66,14 @@ unmodified default behavior. Can be negative.}
 \item \code{tidy.pool()} returns a \code{data.frame} with one row per visit and treatment
 group level, containing:
 \itemize{
-\item Grouping columns: \code{visit}, \code{group}, \code{group_level_1}, \code{group_level_2}
-\item LS mean statistics: \code{est_lsm}, \code{se_lsm}, \code{lci_lsm}, \code{uci_lsm}, \code{pval_lsm}
-\item Contrast statistics: \code{est_contr}, \code{se_contr}, \code{lci_contr}, \code{uci_contr},
-\code{pval_contr}
+\item Grouping columns: \code{visit}, \code{group}, \code{group_level_1}, \code{group_level_2}.
+\item LS mean statistics: \code{lsm_est}, \code{lsm_se}, \code{lsm_ci_lwr}, \code{lsm_ci_upr}, \code{lsm_pval}.
+\item Contrast statistics: \code{contr_est}, \code{contr_se}, \code{contr_ci_lwr}, \code{contr_ci_upr},
+\code{contr_pval}.
 \item Derived statistics: \code{relative_reduc} (ratio of contrast estimate to
-reference LS mean estimate)
+reference LS mean estimate).
 \item Optional metadata columns (if requested via \code{metadata}): \code{conf_level},
-\code{alternative}, \code{pooling_method}, \code{rubin_df_method}, \code{N_imputed}
+\code{alternative}, \code{pooling_method}, \code{rubin_df_method}, \code{N_imputed}.
 }
 }
 

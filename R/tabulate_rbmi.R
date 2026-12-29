@@ -29,14 +29,14 @@ NULL
 #' @return
 #' * `tidy.pool()` returns a `data.frame` with one row per visit and treatment
 #'   group level, containing:
-#'   * Grouping columns: `visit`, `group`, `group_level_1`, `group_level_2`
-#'   * LS mean statistics: `est_lsm`, `se_lsm`, `lci_lsm`, `uci_lsm`, `pval_lsm`
-#'   * Contrast statistics: `est_contr`, `se_contr`, `lci_contr`, `uci_contr`,
-#'     `pval_contr`
+#'   * Grouping columns: `visit`, `group`, `group_level_1`, `group_level_2`.
+#'   * LS mean statistics: `lsm_est`, `lsm_se`, `lsm_ci_lwr`, `lsm_ci_upr`, `lsm_pval`.
+#'   * Contrast statistics: `contr_est`, `contr_se`, `contr_ci_lwr`, `contr_ci_upr`,
+#'     `contr_pval`.
 #'   * Derived statistics: `relative_reduc` (ratio of contrast estimate to
-#'     reference LS mean estimate)
+#'     reference LS mean estimate).
 #'   * Optional metadata columns (if requested via `metadata`): `conf_level`,
-#'     `alternative`, `pooling_method`, `rubin_df_method`, `N_imputed`
+#'     `alternative`, `pooling_method`, `rubin_df_method`, `N_imputed`.
 #'
 #' @importFrom generics tidy
 #' @export
@@ -52,43 +52,47 @@ tidy.pool <- function(x, metadata = c("conf_level", "alternative"), ...) {
   assert_rbmi_pool_df(df)
 
   # 1. Split the dataset into lsm and contrast subsets.
-  lsm_cols <- c("visit", "group", "group_level_1", "est", "se", "lci", "uci", "pval")
-  is_lsm <- df$estimate_type == "lsm"
-  is_contr <- df$estimate_type == "contrast"
+  by_cols <- c("visit", "group", "group_level_1")
+  stat_cols <- c("est", "se", "lci", "uci", "pval")
 
-  lsm_df <- df[is_lsm, lsm_cols, drop = FALSE]
-  contrast_df <- df[is_contr, c(lsm_cols, "group_level_2"), drop = FALSE]
+  is_lsm_row <- df$estimate_type == "lsm"
+  is_contr_row <- df$estimate_type == "contrast"
+
+  # lsm df.
+  lsm_df <- df[is_lsm_row, c(by_cols, stat_cols), drop = FALSE]
+  names(lsm_df)[length(by_cols) + seq_along(stat_cols)] <- paste0("lsm_", stat_cols)
+
+  # contrast df.
+  contr_df <- df[is_contr_row, c(by_cols, "group_level_2", stat_cols), drop = FALSE]
+  names(contr_df)[length(by_cols) + 1 + seq_along(stat_cols)] <- paste0("contr_", stat_cols)
 
   # 2. Join lsm and contrast.
-  lsm_contrast_df <- merge(
-    x = lsm_df,
-    y = contrast_df,
-    by = c("visit", "group", "group_level_1"),
-    suffixes = c("_lsm", "_contr"),
-    all = TRUE
-  )
+  lsm_contr_df <- merge(x = lsm_df, y = contr_df, by = by_cols, all = TRUE)
 
   # 3. Add relative_reduc stat.
-  ref_est <- unique(lsm_df[, c("visit", "group", "group_level_1", "est")])
-  colnames(ref_est)[3L] <- "group_level_2"
-  colnames(ref_est)[4L] <- "ref_est"
+  ref_df <- unique(lsm_df[, c("visit", "group", "group_level_1", "lsm_est")])
+  colnames(ref_df)[3:4] <- c("group_level_2", "ref_est")
 
   result <- merge(
-    lsm_contrast_df,
-    ref_est,
+    lsm_contr_df,
+    ref_df,
     by = c("visit", "group", "group_level_2"),
     all.x = TRUE
   )
 
-  result$relative_reduc <- result$est_contr / result$ref_est
+  result$relative_reduc <- result$contr_est / result$ref_est
   result$ref_est <- NULL
 
-  # Order columns.
+  # 4a. Order columns.
   group_cols <- sort(grep("^group", names(result), value = TRUE))
   other_cols <- setdiff(names(result), c("visit", group_cols))
   result <- result[, c("visit", group_cols, other_cols), drop = FALSE]
 
-  # 4. Add metadata.
+  # 4b. Rename CI columns for better readability and consistent downstream parsing.
+  names(result) <- sub("_lci$", "_ci_lwr", names(result))
+  names(result) <- sub("_uci$", "_ci_upr", names(result))
+
+  # 5. Add metadata.
   if ("conf_level" %in% metadata) {
     result$conf_level <- x$conf.level
   }
@@ -104,18 +108,6 @@ tidy.pool <- function(x, metadata = c("conf_level", "alternative"), ...) {
   if ("N_imputed" %in% metadata) {
     result$N_imputed <- x$N
   }
-
-  # Temporary just to match s_rbmi_lsmeans(), which we plan to remove
-  # in favor of s_lsmeans().
-  result$group <- NULL
-  names(result)[names(result) == "group_level_1"] <- "group"
-  names(result)[names(result) == "est_lsm"] <- "est"
-  names(result)[names(result) == "se_lsm"] <- "se_est"
-  names(result)[names(result) == "lci_lsm"] <- "lower_cl_est"
-  names(result)[names(result) == "uci_lsm"] <- "upper_cl_est"
-  names(result)[names(result) == "lci_contr"] <- "lower_cl_contr"
-  names(result)[names(result) == "uci_contr"] <- "upper_cl_contr"
-  names(result)[names(result) == "pval_contr"] <- "p_value"
 
   result
 }
