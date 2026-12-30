@@ -103,17 +103,17 @@ tidy.pool <- function(x, metadata = c("conf_level", "alternative"), ...) {
   by_cols <- c("visit", "group", "group_level_1")
   stat_cols <- c("est", "se", "lci", "uci", "pval")
 
-  is_lsm_row <- df$estimate_type == "lsm"
-  is_contr_row <- df$estimate_type == "contrast"
-  lsm_stat_col_ind <- length(by_cols) + seq_along(stat_cols)
-
   # lsm df.
+  is_lsm_row <- df$estimate_type == "lsm"
   lsm_df <- df[is_lsm_row, c(by_cols, stat_cols), drop = FALSE]
-  names(lsm_df)[lsm_stat_col_ind] <- paste0("lsm_", stat_cols)
+  lsm_stat_col_ids <- length(by_cols) + seq_along(stat_cols)
+  names(lsm_df)[lsm_stat_col_ids] <- paste0("lsm_", stat_cols)
 
   # contrast df.
+  is_contr_row <- df$estimate_type == "contrast"
   contr_df <- df[is_contr_row, c(by_cols, "group_level_2", stat_cols), drop = FALSE]
-  names(contr_df)[lsm_stat_col_ind + 1L] <- paste0("contr_", stat_cols)
+  contr_stat_col_ids <- length(by_cols) + 1L + seq_along(stat_cols)
+  names(contr_df)[contr_stat_col_ids] <- paste0("contr_", stat_cols)
 
   # 2. Join lsm and contrast.
   lsm_contr_df <- merge(x = lsm_df, y = contr_df, by = by_cols, all = TRUE)
