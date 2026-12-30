@@ -33,7 +33,7 @@ NULL
 #'   * LS mean statistics: `lsm_est`, `lsm_se`, `lsm_ci_lwr`, `lsm_ci_upr`, `lsm_pval`.
 #'   * Contrast statistics: `contr_est`, `contr_se`, `contr_ci_lwr`, `contr_ci_upr`,
 #'     `contr_pval`.
-#'   * Derived statistics: `relative_reduc` (ratio of contrast estimate to
+#'   * Derived statistics: `contr_relative_reduc` (ratio of contrast estimate to
 #'     reference LS mean estimate).
 #'   * Optional metadata columns (if requested via `metadata`): `conf_level`,
 #'     `alternative`, `pooling_method`, `rubin_df_method`, `N_imputed`.
@@ -129,7 +129,7 @@ tidy.pool <- function(x, metadata = c("conf_level", "alternative"), ...) {
     all.x = TRUE
   )
 
-  result$relative_reduc <- result$contr_est / result$ref_est
+  result$contr_relative_reduc <- result$contr_est / result$ref_est
   result$ref_est <- NULL
 
   # 4a. Order columns.

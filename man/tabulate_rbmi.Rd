@@ -70,7 +70,7 @@ group level, containing:
 \item LS mean statistics: \code{lsm_est}, \code{lsm_se}, \code{lsm_ci_lwr}, \code{lsm_ci_upr}, \code{lsm_pval}.
 \item Contrast statistics: \code{contr_est}, \code{contr_se}, \code{contr_ci_lwr}, \code{contr_ci_upr},
 \code{contr_pval}.
-\item Derived statistics: \code{relative_reduc} (ratio of contrast estimate to
+\item Derived statistics: \code{contr_relative_reduc} (ratio of contrast estimate to
 reference LS mean estimate).
 \item Optional metadata columns (if requested via \code{metadata}): \code{conf_level},
 \code{alternative}, \code{pooling_method}, \code{rubin_df_method}, \code{N_imputed}.

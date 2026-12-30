@@ -314,7 +314,7 @@ test_that("tidy.pool is produced correctly for ANCOVA case", {
     contr_ci_lwr = c(-1.439, NA, -0.5229, NA),
     contr_ci_upr = c(1.256, NA, 3.125, NA),
     contr_pval = c(0.8932, NA, 0.1609, NA),
-    relative_reduc = c(0.0568131188119, NA, -0.3145551257253, NA),
+    contr_relative_reduc = c(0.0568131188119, NA, -0.3145551257253, NA),
     conf_level = rep(0.95, 4),
     alternative = rep("two.sided", 4),
     stringsAsFactors = FALSE
@@ -341,7 +341,7 @@ test_that("tidy.pool is produced correctly for ANCOVA case (3 ARMs)", {
     contr_ci_lwr = c(-1.242, -1.098, NA, -3.154, -2.213, NA),
     contr_ci_upr = c(1.424, 1.186, NA, 0.4941, 0.9111, NA),
     contr_pval = c(0.8932, 0.9390, NA, 0.1524, 0.4129, NA),
-    relative_reduc = c(-0.0533216168717, -0.0260398359695, NA, 0.4712969525159, 0.2306165839830, NA),
+    contr_relative_reduc = c(-0.0533216168717, -0.0260398359695, NA, 0.4712969525159, 0.2306165839830, NA),
     conf_level = rep(0.95, 6),
     alternative = rep("two.sided", 6),
     stringsAsFactors = FALSE
