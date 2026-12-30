@@ -15,7 +15,7 @@
   column names produced by `tidy.tern_model()` below (#571).
 - `tidy.tern_model()` now standardizes output column names using `lsm_` and `contr_`
   prefixes (instead of `_est` and `_contr` suffixes) and renames `estimate`,
-  `lower_cl`, and `upper_cl` to `est`, `ci_lwr`, and `ci_upr` (#571).
+  `lower_cl`, `upper_cl`, and `p_value` to `est`, `ci_lwr`, `ci_upr`, and `pval` (#571).
 - Renamed `h_tidy_pool()` to `h_tidy_pool_vardf()`.
 - Renamed `tidy.pool()` to `tidy.pool_vardf()` (handles objects of class
   `pool_vardf`) and added new `tidy.pool()` (handles objects of class `pool`).

@@ -154,9 +154,9 @@ lsmeans_wide_cfun <- function(
       "pval" = {
         pval_sided <- match.arg(pval_sided)
         pval_col <- switch(pval_sided,
-          `2` = "contr_p_value",
-          `1` = "contr_p_value_greater",
-          `-1` = "contr_p_value_less"
+          `2` = "contr_pval",
+          `1` = "contr_pval_greater",
+          `-1` = "contr_pval_less"
         )
         pad_in_rows(df[[pval_col]][has_trt], .formats = formats$pval)
       }

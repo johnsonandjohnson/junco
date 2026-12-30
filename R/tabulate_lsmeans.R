@@ -68,6 +68,7 @@ tidy.tern_model <- function(x, ...) {
   names(df) <- sub("estimate", "est", names(df))
   names(df) <- sub("lower_cl", "ci_lwr", names(df))
   names(df) <- sub("upper_cl", "ci_upr", names(df))
+  names(df) <- sub("p_value", "pval", names(df))
 
   if (!is.null(vars$arm)) {
     df[[vars$arm]] <- factor(df[[vars$arm]], levels = levels(estimates[[vars$arm]]))
@@ -130,9 +131,9 @@ s_lsmeans <- function(df,
       increase = with_label(if_not_ref(-df$contr_relative_reduc), "Relative Increase (%)")
     ),
     p_value = if_not_ref(switch(alternative,
-      two.sided = with_label(df$contr_p_value, "2-sided p-value"),
-      less = with_label(df$contr_p_value_less, "1-sided p-value (less)"),
-      greater = with_label(df$contr_p_value_greater, "1-sided p-value (greater)")
+      two.sided = with_label(df$contr_pval, "2-sided p-value"),
+      less = with_label(df$contr_pval_less, "1-sided p-value (less)"),
+      greater = with_label(df$contr_pval_greater, "1-sided p-value (greater)")
     ))
   )
 }
