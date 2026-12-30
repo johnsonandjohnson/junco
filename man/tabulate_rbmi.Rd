@@ -112,3 +112,52 @@ from a tidied RBMI results data frame.
 \item \code{a_rbmi_lsmeans()}: Formatted Analysis function which is used as \code{afun}.
 
 }}
+\examples{
+library(rbmi)
+
+dat <- expand_locf(
+  antidepressant_data,
+  PATIENT = levels(antidepressant_data$PATIENT),
+  VISIT = levels(antidepressant_data$VISIT),
+  vars = c("BASVAL", "THERAPY"),
+  group = c("PATIENT"),
+  order = c("PATIENT", "VISIT")
+)
+
+vars <- set_vars(
+  outcome = "CHANGE",
+  visit = "VISIT",
+  subjid = "PATIENT",
+  group = "THERAPY",
+  covariates = c("BASVAL*VISIT", "THERAPY*VISIT")
+)
+
+drawObj <- draws(
+  data = dat,
+  vars = vars,
+  method = method_approxbayes(),
+  quiet = TRUE
+)
+
+imputeObj <- impute(
+  drawObj,
+  references = c("DRUG" = "PLACEBO", "PLACEBO" = "PLACEBO")
+)
+
+anaObj <- analyse(
+  imputeObj,
+  vars = set_vars(
+    subjid = "PATIENT",
+    outcome = "CHANGE",
+    visit = "VISIT",
+    group = "THERAPY",
+    covariates = "BASVAL"
+  )
+)
+
+poolObj <- pool(anaObj)
+poolObj
+
+broom::tidy(poolObj)
+
+}
