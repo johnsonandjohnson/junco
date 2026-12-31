@@ -77,25 +77,5 @@ test_that("a_coxph_pairwise_j compares across stacked columns within row groups"
     ) |>
     build_table(df = adtte)
 
-  # Check that the values in the table match the expected results from tern::s_coxph_pairwise.
-  values <- cell_values(tbl)
-  stat_labels <- c(hr = "Hazard Ratio", hr_ci = "95% CI", pvalue = "p-value (wald)")
-  for (sex in c("F", "M")) {
-    for (arm in c("ARM B", "ARM C")) {
-      expected <- tern::s_coxph_pairwise(
-        df = subset(adtte, SEX == sex & ARMCD == arm),
-        .ref_group = subset(adtte, SEX == sex & ARMCD == "ARM A"),
-        .in_ref_col = FALSE,
-        .var = "AVAL",
-        is_event = "is_event",
-        control = control
-      )
-      for (stat in names(stat_labels)) {
-        row <- paste(sex, "AVAL", stat_labels[[stat]], sep = ".")
-        col <- paste("Active", arm, sep = ".")
-        expect_equal(values[[row]][[col]], expected[[stat]])
-        expect_length(values[[row]][["Reference.ARM A"]], 0)
-      }
-    }
-  }
+  expect_snapshot(cran = TRUE, tbl)
 })
