@@ -606,10 +606,7 @@ test_that("a_summarize_ancova_j with no data in reference group", {
 })
 
 test_that("a_summarize_ancova_j with multiple combined columns", {
-  # NOTE : test in current snippet utilize snapshot approach
-  # a non snapshot approach to verify results from combined column can be found in
-  # file dev/tests/detailed-summarize_ancova_combined.R
-  # testthat::test_file("dev/tests/detailed-summarize_ancova_combined.R") #nolint
+  set.seed(321)
 
   adsl_jnj <- pharmaverseadamjnj::adsl
   advs_jnj <- pharmaverseadamjnj::advs
@@ -641,7 +638,6 @@ test_that("a_summarize_ancova_j with multiple combined columns", {
   }
 
   borrow_records <- function(df, adsl, mult = 1) {
-    #runif(1, .9, 1.1)) {
     plac_count <- sum(df$TRT01A == "Placebo", na.rm = TRUE)
     new_count <- floor(plac_count * mult)
     soc_usubjids <- as.character(adsl$USUBJID)[!is.na(adsl$TRT01A) & adsl$TRT01A == "Xanomeline Medium Dose"]
