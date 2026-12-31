@@ -61,8 +61,8 @@ jjcs_num_formats(2)$fmt
 #>     regmatches(x = str, m = positions)[[1]] <- values
 #>     return(str)
 #> }
-#> <bytecode: 0x560de377fdb0>
-#> <environment: 0x560dd3598548>
+#> <bytecode: 0x56206b434548>
+#> <environment: 0x56206f67dc98>
 #> 
 #> $sd
 #> [1] "xx.xxxx"

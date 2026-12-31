@@ -131,14 +131,14 @@ unmodified default behavior. Can be negative.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
 
 <ul><li><p><code>tidy.pool()</code> returns a <code>data.frame</code> with one row per visit and treatment
-group level, containing:</p><ul><li><p>Grouping columns: <code>visit</code>, <code>group</code>, <code>group_level_1</code>, <code>group_level_2</code></p></li>
-<li><p>LS mean statistics: <code>est_lsm</code>, <code>se_lsm</code>, <code>lci_lsm</code>, <code>uci_lsm</code>, <code>pval_lsm</code></p></li>
-<li><p>Contrast statistics: <code>est_contr</code>, <code>se_contr</code>, <code>lci_contr</code>, <code>uci_contr</code>,
-<code>pval_contr</code></p></li>
-<li><p>Derived statistics: <code>relative_reduc</code> (ratio of contrast estimate to
-reference LS mean estimate)</p></li>
+group level, containing:</p><ul><li><p>Grouping columns: <code>visit</code>, <code>group</code>, <code>group_level_1</code>, <code>group_level_2</code>.</p></li>
+<li><p>LS mean statistics: <code>lsm_est</code>, <code>lsm_se</code>, <code>lsm_ci_lwr</code>, <code>lsm_ci_upr</code>, <code>lsm_pval</code>.</p></li>
+<li><p>Contrast statistics: <code>contr_est</code>, <code>contr_se</code>, <code>contr_ci_lwr</code>, <code>contr_ci_upr</code>,
+<code>contr_pval</code>.</p></li>
+<li><p>Derived statistics: <code>contr_relative_reduc</code> (ratio of contrast estimate to
+reference LS mean estimate).</p></li>
 <li><p>Optional metadata columns (if requested via <code>metadata</code>): <code>conf_level</code>,
-<code>alternative</code>, <code>pooling_method</code>, <code>rubin_df_method</code>, <code>N_imputed</code></p></li>
+<code>alternative</code>, <code>pooling_method</code>, <code>rubin_df_method</code>, <code>N_imputed</code>.</p></li>
 </ul></li>
 </ul><ul><li><p><code>tidy.pool_vardf()</code> returns a <code>data.frame</code> containing the pooled analysis
 results from <code><a href="rbmi_pool.html">rbmi_pool()</a></code>.</p></li>
@@ -163,6 +163,116 @@ from a tidied RBMI results data frame.</p></li>
 <li><p><code>a_rbmi_lsmeans()</code>: Formatted Analysis function which is used as <code>afun</code>.</p></li>
 </ul></div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://openpharma.github.io/rbmi/" class="external-link">rbmi</a></span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Attaching package: ‘rbmi’</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> The following object is masked from ‘package:junco’:</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>     make_rbmi_cluster</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://openpharma.github.io/rbmi/latest-tag/reference/expand.html" class="external-link">expand_locf</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">antidepressant_data</span>,</span></span>
+<span class="r-in"><span>  PATIENT <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">antidepressant_data</span><span class="op">$</span><span class="va">PATIENT</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  VISIT <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">antidepressant_data</span><span class="op">$</span><span class="va">VISIT</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"BASVAL"</span>, <span class="st">"THERAPY"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PATIENT"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  order <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PATIENT"</span>, <span class="st">"VISIT"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">vars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://openpharma.github.io/rbmi/latest-tag/reference/set_vars.html" class="external-link">set_vars</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  outcome <span class="op">=</span> <span class="st">"CHANGE"</span>,</span></span>
+<span class="r-in"><span>  visit <span class="op">=</span> <span class="st">"VISIT"</span>,</span></span>
+<span class="r-in"><span>  subjid <span class="op">=</span> <span class="st">"PATIENT"</span>,</span></span>
+<span class="r-in"><span>  group <span class="op">=</span> <span class="st">"THERAPY"</span>,</span></span>
+<span class="r-in"><span>  covariates <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"BASVAL*VISIT"</span>, <span class="st">"THERAPY*VISIT"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">drawObj</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://openpharma.github.io/rbmi/latest-tag/reference/draws.html" class="external-link">draws</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="va">dat</span>,</span></span>
+<span class="r-in"><span>  vars <span class="op">=</span> <span class="va">vars</span>,</span></span>
+<span class="r-in"><span>  method <span class="op">=</span> <span class="fu"><a href="https://openpharma.github.io/rbmi/latest-tag/reference/method.html" class="external-link">method_approxbayes</a></span><span class="op">(</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  quiet <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">imputeObj</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://openpharma.github.io/rbmi/latest-tag/reference/impute.html" class="external-link">impute</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">drawObj</span>,</span></span>
+<span class="r-in"><span>  references <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"DRUG"</span> <span class="op">=</span> <span class="st">"PLACEBO"</span>, <span class="st">"PLACEBO"</span> <span class="op">=</span> <span class="st">"PLACEBO"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">anaObj</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://openpharma.github.io/rbmi/latest-tag/reference/analyse.html" class="external-link">analyse</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">imputeObj</span>,</span></span>
+<span class="r-in"><span>  vars <span class="op">=</span> <span class="fu"><a href="https://openpharma.github.io/rbmi/latest-tag/reference/set_vars.html" class="external-link">set_vars</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    subjid <span class="op">=</span> <span class="st">"PATIENT"</span>,</span></span>
+<span class="r-in"><span>    outcome <span class="op">=</span> <span class="st">"CHANGE"</span>,</span></span>
+<span class="r-in"><span>    visit <span class="op">=</span> <span class="st">"VISIT"</span>,</span></span>
+<span class="r-in"><span>    group <span class="op">=</span> <span class="st">"THERAPY"</span>,</span></span>
+<span class="r-in"><span>    covariates <span class="op">=</span> <span class="st">"BASVAL"</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">poolObj</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://openpharma.github.io/rbmi/latest-tag/reference/pool.html" class="external-link">pool</a></span><span class="op">(</span><span class="va">anaObj</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">poolObj</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Pool Object</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -----------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Number of Results Combined: 20</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Method: rubin</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Confidence Level: 0.95</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Alternative: two.sided</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Results:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ==================================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    parameter   est     se     lci     uci     pval  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   --------------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      trt_4    -0.092  0.683  -1.439  1.256   0.893  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    lsm_ref_4  -1.616  0.486  -2.576  -0.656  0.001  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    lsm_alt_4  -1.708  0.475  -2.645  -0.77   &lt;0.001 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      trt_5     1.41   0.923  -0.414  3.233   0.129  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    lsm_ref_5  -4.252  0.661  -5.558  -2.945  &lt;0.001 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    lsm_alt_5  -2.842  0.637   -4.1   -1.584  &lt;0.001 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      trt_6    2.183   1.005  0.197   4.169   0.031  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    lsm_ref_6  -6.345  0.71   -7.747  -4.942  &lt;0.001 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    lsm_alt_6  -4.161  0.709  -5.564  -2.758  &lt;0.001 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      trt_7     2.79   1.097  0.621   4.959   0.012  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    lsm_ref_7  -7.657  0.762  -9.162  -6.152  &lt;0.001 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    lsm_alt_7  -4.868  0.801  -6.455  -3.281  &lt;0.001 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   --------------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="fu">broom</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">poolObj</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   visit   group group_level_1 group_level_2   lsm_est    lsm_se lsm_ci_lwr</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     4 THERAPY       PLACEBO          DRUG -1.707626 0.4749573  -2.645319</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     4 THERAPY          DRUG          &lt;NA&gt; -1.615820 0.4862316  -2.575771</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3     5 THERAPY       PLACEBO          DRUG -2.842007 0.6369585  -4.099974</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4     5 THERAPY          DRUG          &lt;NA&gt; -4.251727 0.6612791  -5.558226</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5     6 THERAPY       PLACEBO          DRUG -4.161324 0.7092540  -5.564382</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6     6 THERAPY          DRUG          &lt;NA&gt; -6.344614 0.7095902  -7.747050</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7     7 THERAPY       PLACEBO          DRUG -4.867589 0.8006887  -6.454669</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8     7 THERAPY          DRUG          &lt;NA&gt; -7.657225 0.7617248  -9.162129</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   lsm_ci_upr     lsm_pval   contr_est  contr_se contr_ci_lwr contr_ci_upr</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 -0.7699335 4.262148e-04 -0.09180645 0.6826279   -1.4394968     1.255884</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 -0.6558685 1.093708e-03          NA        NA           NA           NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 -1.5840393 1.528824e-05  1.40972034 0.9231362   -0.4138312     3.233272</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 -2.9452280 1.572155e-09          NA        NA           NA           NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 -2.7582652 3.419042e-08  2.18329030 1.0046458    0.1970856     4.169495</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 -4.9421779 1.600382e-15          NA        NA           NA           NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7 -3.2805083 1.848283e-08  2.78963664 1.0968142    0.6207590     4.958514</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8 -6.1523217 1.485763e-18          NA        NA           NA           NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   contr_pval contr_relative_reduc conf_level alternative</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.89317724           0.05681725       0.95   two.sided</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2         NA                   NA       0.95   two.sided</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 0.12877446          -0.33156418       0.95   two.sided</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4         NA                   NA       0.95   two.sided</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 0.03144451          -0.34411712       0.95   two.sided</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6         NA                   NA       0.95   two.sided</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7 0.01208854          -0.36431429       0.95   two.sided</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8         NA                   NA       0.95   two.sided</span>
+<span class="r-in"><span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 
