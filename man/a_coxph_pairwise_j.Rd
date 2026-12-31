@@ -4,7 +4,7 @@
 \alias{a_coxph_pairwise_j}
 \title{Pairwise Cox proportional hazards analysis with a reference path}
 \usage{
-a_coxph_pairwise_j(df, .var, .df_row = NULL, ref_path, .spl_context, ...)
+a_coxph_pairwise_j(df, .var, .df_row = NULL, .spl_context, ref_path, ...)
 }
 \arguments{
 \item{df}{(\code{data.frame})\cr data set containing all analysis variables.}
@@ -14,17 +14,16 @@ by a statistics function.}
 
 \item{.df_row}{(\code{data.frame} or \code{NULL})\cr data for the current row, supplied by \code{rtables} for automatic formatting.}
 
-\item{ref_path}{(\code{character})\cr global reference group specification, see \code{\link[=get_ref_info]{get_ref_info()}}.}
-
 \item{.spl_context}{(\code{data.frame})\cr gives information about ancestor split states
 that is passed by \code{rtables}.}
+
+\item{ref_path}{(\code{character})\cr global reference group specification, see \code{\link[=get_ref_info]{get_ref_info()}}.}
 
 \item{...}{Additional arguments passed to \code{\link[tern:a_coxph_pairwise]{tern::a_coxph_pairwise()}},
 including \code{is_event}, \code{strata}, \code{control}, and formatting options.}
 }
 \value{
-The list corresponding to \link[tern:s_coxph_pairwise]{tern::s_coxph_pairwise} with formatted
-\code{\link[rtables:CellValue]{rtables::CellValue()}}.
+Please see \code{\link[tern:a_coxph_pairwise]{tern::a_coxph_pairwise()}}.
 }
 \description{
 A formatted analysis function adapting \code{\link[tern:a_coxph_pairwise]{tern::a_coxph_pairwise()}} to use
