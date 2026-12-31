@@ -125,11 +125,11 @@ lsmeans_wide_cfun <- function(
     if (this_col_split[2] == "treatment") {
       pad_in_rows(this_level, .formats = "xx")
     } else if (this_col_split[2] == "n") {
-      pad_in_rows(df$n[has_this_level], .formats = "xx")
+      pad_in_rows(df$lsm_n[has_this_level], .formats = "xx")
     } else if (this_col_split[2] == "lsmean") {
-      pad_in_rows(df$estimate_est[has_this_level], .formats = formats$lsmean)
+      pad_in_rows(df$lsm_est[has_this_level], .formats = formats$lsmean)
     } else {
-      pad_in_rows(df$se_est[has_this_level], .formats = formats$se)
+      pad_in_rows(df$lsm_se[has_this_level], .formats = formats$se)
     }
   } else if (this_col_split[1] == "variance") {
     has_trt <- df[[variables$arm]] %in% treatment_levels
@@ -145,18 +145,18 @@ lsmeans_wide_cfun <- function(
   } else {
     has_trt <- df[[variables$arm]] %in% treatment_levels
     switch(this_col_split[2],
-      "lsmean" = pad_in_rows(df$estimate_contr[has_trt], .formats = formats$lsmean_diff),
-      "se" = pad_in_rows(df$se_contr[has_trt], .formats = formats$se),
+      "lsmean" = pad_in_rows(df$contr_est[has_trt], .formats = formats$lsmean_diff),
+      "se" = pad_in_rows(df$contr_se[has_trt], .formats = formats$se),
       "ci" = pad_in_rows(
-        tern::combine_vectors(df$lower_cl_contr[has_trt], df$upper_cl_contr[has_trt]),
+        tern::combine_vectors(df$contr_ci_lwr[has_trt], df$contr_ci_upr[has_trt]),
         .formats = formats$ci
       ),
       "pval" = {
         pval_sided <- match.arg(pval_sided)
         pval_col <- switch(pval_sided,
-          `2` = "p_value",
-          `1` = "p_value_greater",
-          `-1` = "p_value_less"
+          `2` = "contr_pval",
+          `1` = "contr_pval_greater",
+          `-1` = "contr_pval_less"
         )
         pad_in_rows(df[[pval_col]][has_trt], .formats = formats$pval)
       }

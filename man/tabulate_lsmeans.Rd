@@ -59,40 +59,43 @@ unmodified default behavior. Can be negative.}
 }
 \value{
 \itemize{
-\item For \code{s_lsmeans}, a list containing the same statistics returned by tern.mmrm::s_mmrm_lsmeans,
-with the additional \code{diff_mean_est_ci} three-dimensional statistic.
-\item For \code{a_lsmeans}, a \code{VertalRowsSection} as returned by \link[rtables:in_rows]{rtables::in_rows}.
+\item For \code{s_lsmeans()}, a list containing the same statistics returned by
+\code{tern.mmrm::s_mmrm_lsmeans()}, with the additional \code{diff_mean_est_ci}
+three-elements statistic.
+\item For \code{a_lsmeans()}, a \code{VertalRowsSection} as returned by \code{\link[rtables:in_rows]{rtables::in_rows()}}.
 }
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#stable}{\figure{lifecycle-stable.svg}{options: alt='[Stable]'}}}{\strong{[Stable]}}
 
-These functions can be used to produce tables from LS means, e.g. from \code{\link[=fit_mmrm_j]{fit_mmrm_j()}}
-or \code{\link[=fit_ancova]{fit_ancova()}}.
+These functions can be used to produce tables from LS means, e.g. from
+\code{\link[=fit_mmrm_j]{fit_mmrm_j()}} or \code{\link[=fit_ancova]{fit_ancova()}}.
 }
 \section{Functions}{
 \itemize{
-\item \code{tidy(tern_model)}: Helper method (for \code{\link[broom:tidy]{broom::tidy()}}) to prepare a \code{data.frame} from an
-\code{tern_model} object containing the least-squares means and contrasts.
+\item \code{tidy(tern_model)}: Helper method (for \code{\link[broom:tidy]{broom::tidy()}}) to prepare
+a \code{data.frame} from an \code{tern_model} object containing the least-squares
+means and contrasts.
 
-\item \code{s_lsmeans()}: Statistics function which is extracting estimates from a tidied least-squares means
-data frame.
+\item \code{s_lsmeans()}: Statistics function which extracts estimates
+from a tidied least-squares means data frame.
 
 \item \code{a_lsmeans()}: Formatted Analysis function to be used as \code{afun}
 
 }}
 \note{
-These functions have been forked from the \code{tern.mmrm} package. Additional features
-are:
+These functions have been forked from the \code{tern.mmrm} package.
+Additional features are:
 \itemize{
-\item Additional \code{ref_path} argument for tern.mmrm::summarize_lsmeans().
-\item The function is more general in that it also works for LS means results from ANCOVA
+\item Additional \code{ref_path} argument for \code{tern.mmrm::summarize_lsmeans()}.
+\item The function is more general in that it also works for LS means results
+from ANCOVA
 \item Additional statistic \code{diff_mean_est_ci} is returned
 \item P-value sidedness can be chosen
 }
 }
 \examples{
-result <- fit_mmrm_j(
+fit <- fit_mmrm_j(
   vars = list(
     response = "FEV1",
     covariates = c("RACE", "SEX"),
@@ -105,10 +108,14 @@ result <- fit_mmrm_j(
   weights_emmeans = "equal"
 )
 
-df <- broom::tidy(result)
+df <- broom::tidy(fit)
+df
 
 s_lsmeans(df[8, ], .in_ref_col = FALSE)
-s_lsmeans(df[8, ], .in_ref_col = FALSE, alternative = "greater", show_relative = "increase")
+s_lsmeans(
+  df[8, ],
+  .in_ref_col = FALSE, alternative = "greater", show_relative = "increase"
+)
 
 dat_adsl <- mmrm::fev_data |>
   dplyr::select(USUBJID, ARMCD) |>
@@ -138,11 +145,12 @@ basic_table() |>
       ),
       .formats = c(adj_mean_se = jjcsformat_xx("xx.x (xx.xx)")),
       alternative = "greater",
-      ref_path = c("ARMCD", result$ref_level)
+      ref_path = c("ARMCD", fit$ref_level)
     )
   ) |>
   build_table(
-    df = broom::tidy(result),
+    df = broom::tidy(fit),
     alt_counts_df = dat_adsl
   )
+
 }

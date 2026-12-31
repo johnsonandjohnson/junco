@@ -146,7 +146,7 @@ test_that("a_lsmeans can show two- and one-sided p-values correctly", {
   )
   df <- broom::tidy(mmrm_results)
   checkmate::expect_subset(
-    c("p_value", "p_value_less", "p_value_greater"),
+    c("contr_pval", "contr_pval_less", "contr_pval_greater"),
     names(df)
   )
 
