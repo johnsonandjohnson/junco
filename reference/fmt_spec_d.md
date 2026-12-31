@@ -300,8 +300,8 @@ vars_fmt
 #>     regmatches(x = str, m = positions)[[1]] <- values
 #>     return(str)
 #> }
-#> <bytecode: 0x5653d78dcc88>
-#> <environment: 0x5653dd990720>
+#> <bytecode: 0x557acdb9c898>
+#> <environment: 0x557ad061ff98>
 #> 
 #> $BMRKR1$mean_se
 #> function (x, output, round_type = valid_round_type, na_str = na_str_dflt) 
@@ -325,8 +325,8 @@ vars_fmt
 #>     regmatches(x = str, m = positions)[[1]] <- values
 #>     return(str)
 #> }
-#> <bytecode: 0x5653d78dcc88>
-#> <environment: 0x5653de13b210>
+#> <bytecode: 0x557acdb9c898>
+#> <environment: 0x557ad49372f0>
 #> 
 #> $BMRKR1$range
 #> [1] "(xx.xx, xx.xx)"

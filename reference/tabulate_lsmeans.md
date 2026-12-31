@@ -102,12 +102,12 @@ a_lsmeans(
 
 ## Value
 
-- For `s_lsmeans`, a list containing the same statistics returned by
-  tern.mmrm::s_mmrm_lsmeans, with the additional `diff_mean_est_ci`
-  three-dimensional statistic.
+- For `s_lsmeans()`, a list containing the same statistics returned by
+  `tern.mmrm::s_mmrm_lsmeans()`, with the additional `diff_mean_est_ci`
+  three-elements statistic.
 
-- For `a_lsmeans`, a `VertalRowsSection` as returned by
-  [rtables::in_rows](https://insightsengineering.github.io/rtables/latest-tag/reference/in_rows.html).
+- For `a_lsmeans()`, a `VertalRowsSection` as returned by
+  [`rtables::in_rows()`](https://insightsengineering.github.io/rtables/latest-tag/reference/in_rows.html).
 
 ## Functions
 
@@ -116,8 +116,8 @@ a_lsmeans(
   prepare a `data.frame` from an `tern_model` object containing the
   least-squares means and contrasts.
 
-- `s_lsmeans()`: Statistics function which is extracting estimates from
-  a tidied least-squares means data frame.
+- `s_lsmeans()`: Statistics function which extracts estimates from a
+  tidied least-squares means data frame.
 
 - `a_lsmeans()`: Formatted Analysis function to be used as `afun`
 
@@ -126,7 +126,7 @@ a_lsmeans(
 These functions have been forked from the `tern.mmrm` package.
 Additional features are:
 
-- Additional `ref_path` argument for tern.mmrm::summarize_lsmeans().
+- Additional `ref_path` argument for `tern.mmrm::summarize_lsmeans()`.
 
 - The function is more general in that it also works for LS means
   results from ANCOVA
@@ -138,7 +138,7 @@ Additional features are:
 ## Examples
 
 ``` r
-result <- fit_mmrm_j(
+fit <- fit_mmrm_j(
   vars = list(
     response = "FEV1",
     covariates = c("RACE", "SEX"),
@@ -151,7 +151,44 @@ result <- fit_mmrm_j(
   weights_emmeans = "equal"
 )
 
-df <- broom::tidy(result)
+df <- broom::tidy(fit)
+df
+#>   AVISIT ARMCD  lsm_est    lsm_se   lsm_df lsm_ci_lwr lsm_ci_upr lsm_n
+#> 1   VIS1   PBO 33.33186 0.7553974 148.1457   31.83912   34.82461    68
+#> 2   VIS1   TRT 37.10609 0.7625875 143.1765   35.59871   38.61348    66
+#> 3   VIS2   PBO 38.17145 0.6117319 147.0330   36.96253   39.38037    69
+#> 4   VIS2   TRT 41.90375 0.6023487 143.4844   40.71313   43.09438    71
+#> 5   VIS3   PBO 43.67397 0.4617621 129.8027   42.76042   44.58753    71
+#> 6   VIS3   TRT 46.75452 0.5086319 130.1341   45.74826   47.76078    58
+#> 7   VIS4   PBO 48.38576 1.1886495 134.0814   46.03483   50.73669    67
+#> 8   VIS4   TRT 52.78422 1.1877596 132.6244   50.43481   55.13362    67
+#>   contr_est  contr_se contr_df contr_ci_lwr contr_ci_upr contr_t_stat
+#> 1        NA        NA       NA           NA           NA           NA
+#> 2  3.774230 1.0741470 145.5520     1.651290     5.897170     3.513700
+#> 3        NA        NA       NA           NA           NA           NA
+#> 4  3.732304 0.8588564 145.2771     2.034836     5.429771     4.345667
+#> 5        NA        NA       NA           NA           NA           NA
+#> 6  3.080545 0.6896245 130.9280     1.716296     4.444793     4.466988
+#> 7        NA        NA       NA           NA           NA           NA
+#> 8  4.398457 1.6805453 133.3887     1.074493     7.722422     2.617280
+#>     contr_pval contr_pval_less contr_pval_greater contr_relative_reduc
+#> 1           NA              NA                 NA                   NA
+#> 2 5.891481e-04       0.9997054       2.945740e-04          -0.11323190
+#> 3           NA              NA                 NA                   NA
+#> 4 2.594462e-05       0.9999870       1.297231e-05          -0.09777736
+#> 5           NA              NA                 NA                   NA
+#> 6 1.697047e-05       0.9999915       8.485234e-06          -0.07053502
+#> 7           NA              NA                 NA                   NA
+#> 8 9.886854e-03       0.9950566       4.943427e-03          -0.09090396
+#>   conf_level      mse       df
+#> 1       0.95 40.55366 145.5520
+#> 2       0.95 40.55366 145.5520
+#> 3       0.95 26.57148 145.2771
+#> 4       0.95 26.57148 145.2771
+#> 5       0.95 14.89785 130.9280
+#> 6       0.95 14.89785 130.9280
+#> 7       0.95 95.55684 133.3887
+#> 8       0.95 95.55684 133.3887
 
 s_lsmeans(df[8, ], .in_ref_col = FALSE)
 #> $n
@@ -193,7 +230,10 @@ s_lsmeans(df[8, ], .in_ref_col = FALSE)
 #> attr(,"label")
 #> [1] "2-sided p-value"
 #> 
-s_lsmeans(df[8, ], .in_ref_col = FALSE, alternative = "greater", show_relative = "increase")
+s_lsmeans(
+  df[8, ],
+  .in_ref_col = FALSE, alternative = "greater", show_relative = "increase"
+)
 #> $n
 #> [1] 67
 #> 
@@ -262,11 +302,11 @@ basic_table() |>
       ),
       .formats = c(adj_mean_se = jjcsformat_xx("xx.x (xx.xx)")),
       alternative = "greater",
-      ref_path = c("ARMCD", result$ref_level)
+      ref_path = c("ARMCD", fit$ref_level)
     )
   ) |>
   build_table(
-    df = broom::tidy(result),
+    df = broom::tidy(fit),
     alt_counts_df = dat_adsl
   )
 #>                                            PBO              TRT      

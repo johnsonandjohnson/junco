@@ -30,6 +30,19 @@
 
 #### Changed
 
+- [`s_lsmeans()`](https://johnsonandjohnson.github.io/junco/reference/tabulate_lsmeans.md)
+  and
+  [`lsmeans_wide_cfun()`](https://johnsonandjohnson.github.io/junco/reference/summarize_lsmeans_wide.md)
+  have been updated to expect the new column names produced by
+  [`tidy.tern_model()`](https://johnsonandjohnson.github.io/junco/reference/tabulate_lsmeans.md)
+  below
+  ([\#571](https://github.com/johnsonandjohnson/junco/issues/571)).
+- [`tidy.tern_model()`](https://johnsonandjohnson.github.io/junco/reference/tabulate_lsmeans.md)
+  now standardizes output column names using `lsm_` and `contr_`
+  prefixes (instead of `_est` and `_contr` suffixes) and renames
+  `estimate`, `lower_cl`, `upper_cl`, and `p_value` to `est`, `ci_lwr`,
+  `ci_upr`, and `pval`
+  ([\#571](https://github.com/johnsonandjohnson/junco/issues/571)).
 - Renamed `h_tidy_pool()` to `h_tidy_pool_vardf()`.
 - Renamed
   [`tidy.pool()`](https://johnsonandjohnson.github.io/junco/reference/tabulate_rbmi.md)
