@@ -28,7 +28,9 @@ NULL
 #'
 #' @return
 #' * `tidy.pool()` returns a `data.frame` with one row per visit and treatment
-#'   group level, containing:
+#'   group level, sorted by `visit`, `group`, `group_level_1`, and
+#'   `group_level_2` (with `NA` values placed last within each group). It
+#'   contains:
 #'   * Grouping columns: `visit`, `group`, `group_level_1`, `group_level_2`.
 #'   * LS mean statistics: `lsm_est`, `lsm_se`, `lsm_ci_lwr`, `lsm_ci_upr`, `lsm_pval`.
 #'   * Contrast statistics: `contr_est`, `contr_se`, `contr_ci_lwr`, `contr_ci_upr`,
@@ -48,7 +50,7 @@ NULL
 #'   PATIENT = levels(antidepressant_data$PATIENT),
 #'   VISIT = levels(antidepressant_data$VISIT),
 #'   vars = c("BASVAL", "THERAPY"),
-#'   group = c("PATIENT"),
+#'   group = "PATIENT",
 #'   order = c("PATIENT", "VISIT")
 #' )
 #'
@@ -126,20 +128,24 @@ tidy.pool <- function(x, metadata = c("conf_level", "alternative"), ...) {
     lsm_contr_df,
     ref_df,
     by = c("visit", "group", "group_level_2"),
-    all.x = TRUE
+    all.x = TRUE,
+    sort = FALSE
   )
 
   result$contr_relative_reduc <- result$contr_est / result$ref_est
   result$ref_est <- NULL
 
-  # 4a. Order columns.
-  group_cols <- sort(grep("^group", names(result), value = TRUE))
-  other_cols <- setdiff(names(result), c("visit", group_cols))
-  result <- result[, c("visit", group_cols, other_cols), drop = FALSE]
-
-  # 4b. Rename CI columns for better readability and consistent downstream parsing.
+  # 4a. Rename CI columns for better readability and consistent downstream parsing.
   names(result) <- sub("_lci$", "_ci_lwr", names(result))
   names(result) <- sub("_uci$", "_ci_upr", names(result))
+
+  # 4b. Order rows and columns.
+  group_cols <- sort(grep("^group", names(result), value = TRUE))
+  other_cols <- setdiff(names(result), c("visit", group_cols))
+  row_order <- do.call(order, result[c("visit", group_cols)])
+
+  result <- result[row_order, c("visit", group_cols, other_cols), drop = FALSE]
+  rownames(result) <- NULL
 
   # 5. Add metadata.
   if ("conf_level" %in% metadata) {
