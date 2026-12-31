@@ -128,19 +128,11 @@ get_colwidths_as_proportions <- function(colwidths, tlgtype, label_width_ins, pg
 }
 
 get_output_csv_filename <- function(output_csv_directory, fpath, fname) {
-  if (is.null(output_csv_directory)) {
-    output_csv_filename <- file.path(fpath, paste0(tolower(fname), ".csv"))
-  } else if (!dir.exists(output_csv_directory)) {
-    output_csv_filename <- file.path(fpath, paste0(tolower(fname), ".csv"))
-    message("Output dir for csv ", output_csv_directory,
-            " does not exist; csv will be saved as ",
-            output_csv_filename)
+  if (is.null(output_csv_directory) || !dir.exists(output_csv_directory)) {
+    file.path(fpath, paste0(tolower(fname), ".csv"))
   } else {
-    output_csv_filename <- file.path(output_csv_directory,
-                                     paste0(tolower(fname), ".csv"))
-    message("Saving csv as ", output_csv_filename)
+    file.path(output_csv_directory, paste0(tolower(fname), ".csv"))
   }
-  return(output_csv_filename)
 }
 
 tlg_type <- function(tt) {
@@ -746,14 +738,7 @@ tt_to_tlgrtf <- function(
   }
 
   if (!is.null(fname) && tlgtype == "Table" && is.data.frame(df) && export_csv) {
-
-    output_csv_filename <- get_output_csv_filename(output_csv_directory, fpath, fname)
-
-    utils::write.csv(
-      df,
-      file = output_csv_filename,
-      row.names = FALSE
-    )
+    export_tlg_csv(df, file = file, output_csv_directory = output_csv_directory)
   }
 
   tidytlg::gentlg(
@@ -780,6 +765,60 @@ tt_to_tlgrtf <- function(
     alignments = alignments,
     footers_one_row = TRUE,
     ...
+  )
+}
+
+#' @title Export a TLG data frame to CSV
+#' @description
+#' Exports the data frame representation of a TLG to a CSV file.
+#' This function is intentionally separate from [tt_to_tlgrtf()] so that a
+#' CSV write failure can never prevent RTF generation. Call it independently
+#' after [tt_to_tlgrtf()] succeeds.
+#'
+#' @param df (`data.frame`)\cr Data frame to export, typically produced by
+#'   [tt_to_tbldf()].
+#' @param file (`character(1)`)\cr The same `file` argument passed to
+#'   [tt_to_tlgrtf()] — path including base filename, excluding extension.
+#' @param output_csv_directory (`character(1)` or `NULL`)\cr Directory in
+#'   which to write the CSV. If `NULL` or non-existent, the CSV is written
+#'   alongside the RTF. Default `NULL`.
+#' @return Invisibly returns the path of the CSV file written, or `NULL` if
+#'   the write failed (a message is emitted in that case).
+#' @export
+export_tlg_csv <- function(df, file, output_csv_directory = NULL) {
+  checkmate::assert_data_frame(df)
+  checkmate::assert_string(file)
+  checkmate::assert_character(output_csv_directory, null.ok = TRUE, len = 1)
+
+  fname <- basename(file)
+  fpath <- dirname(file)
+
+  fallback <- !is.null(output_csv_directory) && !dir.exists(output_csv_directory)
+  output_csv_filename <- get_output_csv_filename(output_csv_directory, fpath, fname)
+
+  withCallingHandlers(
+    tryCatch(
+      {
+        utils::write.csv(df, file = output_csv_filename, row.names = FALSE)
+        if (fallback) {
+          message(
+            "Output dir for csv ", output_csv_directory,
+            " does not exist; csv saved as ", output_csv_filename
+          )
+        } else {
+          message("Saving csv as ", output_csv_filename)
+        }
+        invisible(output_csv_filename)
+      },
+      error = function(e) {
+        message("CSV export failed: ", e$message)
+        invisible(NULL)
+      }
+    ),
+    warning = function(w) {
+      message("CSV export failed: ", w$message)
+      invokeRestart("muffleWarning")
+    }
   )
 }
 
