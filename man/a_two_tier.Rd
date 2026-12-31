@@ -66,7 +66,7 @@ that is passed by \code{rtables}.}
 present for \code{inner_var} (both in \code{df}/\code{x} and in \code{.df_row}) when calling
 \code{detail_fun}.
 If \code{TRUE}, all levels (those present on the factor \code{.df_row[[inner_var]]},
-*regardless if the level is observed in the row group or not) will be
+regardless of whether the level is observed in the row group or not) will be
 present when creating detail rows.
 Otherwise (the default), only the levels observed
 \emph{anywhere in the row group, i.e., within \code{.df_row}} will be present.}

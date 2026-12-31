@@ -70,7 +70,7 @@ results returned by the \code{rbmi_mmrm()}.
 \details{
 The \code{rbmi_mmrm()} function works as follows:
 \enumerate{
-\item Optionally select the subset of the \code{data} corresponding to `visits.
+\item Optionally select the subset of the \code{data} corresponding to \code{visits}.
 \item Fit an MMRM as \code{vars$outcome ~ vars$group + vars$visit + vars$covariates}
 with the specified covariance structure for visits within subjects.
 \item Extract the 'treatment effect' & least square means for each treatment group

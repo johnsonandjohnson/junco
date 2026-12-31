@@ -34,7 +34,7 @@
 #'   present for `inner_var` (both in `df`/`x` and in `.df_row`) when calling
 #'   `detail_fun`.
 #'   If `TRUE`, all levels (those present on the factor `.df_row[[inner_var]]`,
-#'   *regardless if the level is observed in the row group or not) will be
+#'   regardless of whether the level is observed in the row group or not) will be
 #'   present when creating detail rows.
 #'   Otherwise (the default), only the levels observed
 #'   *anywhere in the row group, i.e., within `.df_row`* will be present.

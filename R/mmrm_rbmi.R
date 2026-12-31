@@ -29,7 +29,7 @@
 #' @details
 #' The `rbmi_mmrm()` function works as follows:
 #'
-#' 1. Optionally select the subset of the `data` corresponding to `visits.
+#' 1. Optionally select the subset of the `data` corresponding to `visits`.
 #' 2. Fit an MMRM as `vars$outcome ~ vars$group + vars$visit + vars$covariates`
 #'    with the specified covariance structure for visits within subjects.
 #' 3. Extract the 'treatment effect' & least square means for each treatment group
