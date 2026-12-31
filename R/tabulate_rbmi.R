@@ -118,7 +118,9 @@ tidy.pool <- function(x, metadata = c("conf_level", "alternative"), ...) {
   names(contr_df)[contr_stat_col_ids] <- paste0("contr_", stat_cols)
 
   # 2. Join lsm and contrast.
-  lsm_contr_df <- merge(x = lsm_df, y = contr_df, by = by_cols, all = TRUE)
+  lsm_contr_df <- merge(
+    x = lsm_df, y = contr_df, by = by_cols, all = TRUE, sort = FALSE
+  )
 
   # 3. Add relative_reduc stat.
   ref_df <- unique(lsm_df[, c("visit", "group", "group_level_1", "lsm_est")])
