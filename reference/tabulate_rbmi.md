@@ -108,8 +108,10 @@ a_rbmi_lsmeans(
 
 ## Value
 
-- `tidy.pool()` returns a `data.frame` with one row per visit and
-  treatment group level, containing:
+- `tidy.pool()` returns a `data.frame` with one row per combination of
+  `visit`, `group`, `group_level_1`, and `group_level_2`, sorted by
+  `visit`, `group`, `group_level_1`, and `group_level_2` (with `NA`
+  values placed last). It contains:
 
   - Grouping columns: `visit`, `group`, `group_level_1`,
     `group_level_2`.
@@ -181,7 +183,7 @@ dat <- expand_locf(
   PATIENT = levels(antidepressant_data$PATIENT),
   VISIT = levels(antidepressant_data$VISIT),
   vars = c("BASVAL", "THERAPY"),
-  group = c("PATIENT"),
+  group = "PATIENT",
   order = c("PATIENT", "VISIT")
 )
 
@@ -248,30 +250,30 @@ poolObj
 
 broom::tidy(poolObj)
 #>   visit   group group_level_1 group_level_2   lsm_est    lsm_se lsm_ci_lwr
-#> 1     4 THERAPY       PLACEBO          DRUG -1.707626 0.4749573  -2.645319
-#> 2     4 THERAPY          DRUG          <NA> -1.615820 0.4862316  -2.575771
-#> 3     5 THERAPY       PLACEBO          DRUG -2.842007 0.6369585  -4.099974
-#> 4     5 THERAPY          DRUG          <NA> -4.251727 0.6612791  -5.558226
-#> 5     6 THERAPY       PLACEBO          DRUG -4.161324 0.7092540  -5.564382
-#> 6     6 THERAPY          DRUG          <NA> -6.344614 0.7095902  -7.747050
-#> 7     7 THERAPY       PLACEBO          DRUG -4.867589 0.8006887  -6.454669
-#> 8     7 THERAPY          DRUG          <NA> -7.657225 0.7617248  -9.162129
+#> 1     4 THERAPY          DRUG          <NA> -1.615820 0.4862316  -2.575771
+#> 2     4 THERAPY       PLACEBO          DRUG -1.707626 0.4749573  -2.645319
+#> 3     5 THERAPY          DRUG          <NA> -4.251727 0.6612791  -5.558226
+#> 4     5 THERAPY       PLACEBO          DRUG -2.842007 0.6369585  -4.099974
+#> 5     6 THERAPY          DRUG          <NA> -6.344614 0.7095902  -7.747050
+#> 6     6 THERAPY       PLACEBO          DRUG -4.161324 0.7092540  -5.564382
+#> 7     7 THERAPY          DRUG          <NA> -7.657225 0.7617248  -9.162129
+#> 8     7 THERAPY       PLACEBO          DRUG -4.867589 0.8006887  -6.454669
 #>   lsm_ci_upr     lsm_pval   contr_est  contr_se contr_ci_lwr contr_ci_upr
-#> 1 -0.7699335 4.262148e-04 -0.09180645 0.6826279   -1.4394968     1.255884
-#> 2 -0.6558685 1.093708e-03          NA        NA           NA           NA
-#> 3 -1.5840393 1.528824e-05  1.40972034 0.9231362   -0.4138312     3.233272
-#> 4 -2.9452280 1.572155e-09          NA        NA           NA           NA
-#> 5 -2.7582652 3.419042e-08  2.18329030 1.0046458    0.1970856     4.169495
-#> 6 -4.9421779 1.600382e-15          NA        NA           NA           NA
-#> 7 -3.2805083 1.848283e-08  2.78963664 1.0968142    0.6207590     4.958514
-#> 8 -6.1523217 1.485763e-18          NA        NA           NA           NA
+#> 1 -0.6558685 1.093708e-03          NA        NA           NA           NA
+#> 2 -0.7699335 4.262148e-04 -0.09180645 0.6826279   -1.4394968     1.255884
+#> 3 -2.9452280 1.572155e-09          NA        NA           NA           NA
+#> 4 -1.5840393 1.528824e-05  1.40972034 0.9231362   -0.4138312     3.233272
+#> 5 -4.9421779 1.600382e-15          NA        NA           NA           NA
+#> 6 -2.7582652 3.419042e-08  2.18329030 1.0046458    0.1970856     4.169495
+#> 7 -6.1523217 1.485763e-18          NA        NA           NA           NA
+#> 8 -3.2805083 1.848283e-08  2.78963664 1.0968142    0.6207590     4.958514
 #>   contr_pval contr_relative_reduc conf_level alternative
-#> 1 0.89317724           0.05681725       0.95   two.sided
-#> 2         NA                   NA       0.95   two.sided
-#> 3 0.12877446          -0.33156418       0.95   two.sided
-#> 4         NA                   NA       0.95   two.sided
-#> 5 0.03144451          -0.34411712       0.95   two.sided
-#> 6         NA                   NA       0.95   two.sided
-#> 7 0.01208854          -0.36431429       0.95   two.sided
-#> 8         NA                   NA       0.95   two.sided
+#> 1         NA                   NA       0.95   two.sided
+#> 2 0.89317724           0.05681725       0.95   two.sided
+#> 3         NA                   NA       0.95   two.sided
+#> 4 0.12877446          -0.33156418       0.95   two.sided
+#> 5         NA                   NA       0.95   two.sided
+#> 6 0.03144451          -0.34411712       0.95   two.sided
+#> 7         NA                   NA       0.95   two.sided
+#> 8 0.01208854          -0.36431429       0.95   two.sided
 ```

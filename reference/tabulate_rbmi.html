@@ -130,8 +130,10 @@ unmodified default behavior. Can be negative.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
 
-<ul><li><p><code>tidy.pool()</code> returns a <code>data.frame</code> with one row per visit and treatment
-group level, containing:</p><ul><li><p>Grouping columns: <code>visit</code>, <code>group</code>, <code>group_level_1</code>, <code>group_level_2</code>.</p></li>
+<ul><li><p><code>tidy.pool()</code> returns a <code>data.frame</code> with one row per combination of
+<code>visit</code>, <code>group</code>, <code>group_level_1</code>, and <code>group_level_2</code>, sorted by <code>visit</code>,
+<code>group</code>, <code>group_level_1</code>, and <code>group_level_2</code> (with <code>NA</code> values placed last).
+It contains:</p><ul><li><p>Grouping columns: <code>visit</code>, <code>group</code>, <code>group_level_1</code>, <code>group_level_2</code>.</p></li>
 <li><p>LS mean statistics: <code>lsm_est</code>, <code>lsm_se</code>, <code>lsm_ci_lwr</code>, <code>lsm_ci_upr</code>, <code>lsm_pval</code>.</p></li>
 <li><p>Contrast statistics: <code>contr_est</code>, <code>contr_se</code>, <code>contr_ci_lwr</code>, <code>contr_ci_upr</code>,
 <code>contr_pval</code>.</p></li>
@@ -177,7 +179,7 @@ from a tidied RBMI results data frame.</p></li>
 <span class="r-in"><span>  PATIENT <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">antidepressant_data</span><span class="op">$</span><span class="va">PATIENT</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  VISIT <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">antidepressant_data</span><span class="op">$</span><span class="va">VISIT</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"BASVAL"</span>, <span class="st">"THERAPY"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PATIENT"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  group <span class="op">=</span> <span class="st">"PATIENT"</span>,</span></span>
 <span class="r-in"><span>  order <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PATIENT"</span>, <span class="st">"VISIT"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
@@ -244,32 +246,32 @@ from a tidied RBMI results data frame.</p></li>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">broom</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">poolObj</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   visit   group group_level_1 group_level_2   lsm_est    lsm_se lsm_ci_lwr</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1     4 THERAPY       PLACEBO          DRUG -1.707626 0.4749573  -2.645319</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2     4 THERAPY          DRUG          &lt;NA&gt; -1.615820 0.4862316  -2.575771</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3     5 THERAPY       PLACEBO          DRUG -2.842007 0.6369585  -4.099974</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4     5 THERAPY          DRUG          &lt;NA&gt; -4.251727 0.6612791  -5.558226</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5     6 THERAPY       PLACEBO          DRUG -4.161324 0.7092540  -5.564382</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6     6 THERAPY          DRUG          &lt;NA&gt; -6.344614 0.7095902  -7.747050</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7     7 THERAPY       PLACEBO          DRUG -4.867589 0.8006887  -6.454669</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8     7 THERAPY          DRUG          &lt;NA&gt; -7.657225 0.7617248  -9.162129</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     4 THERAPY          DRUG          &lt;NA&gt; -1.615820 0.4862316  -2.575771</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     4 THERAPY       PLACEBO          DRUG -1.707626 0.4749573  -2.645319</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3     5 THERAPY          DRUG          &lt;NA&gt; -4.251727 0.6612791  -5.558226</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4     5 THERAPY       PLACEBO          DRUG -2.842007 0.6369585  -4.099974</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5     6 THERAPY          DRUG          &lt;NA&gt; -6.344614 0.7095902  -7.747050</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6     6 THERAPY       PLACEBO          DRUG -4.161324 0.7092540  -5.564382</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7     7 THERAPY          DRUG          &lt;NA&gt; -7.657225 0.7617248  -9.162129</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8     7 THERAPY       PLACEBO          DRUG -4.867589 0.8006887  -6.454669</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   lsm_ci_upr     lsm_pval   contr_est  contr_se contr_ci_lwr contr_ci_upr</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 -0.7699335 4.262148e-04 -0.09180645 0.6826279   -1.4394968     1.255884</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 -0.6558685 1.093708e-03          NA        NA           NA           NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 -1.5840393 1.528824e-05  1.40972034 0.9231362   -0.4138312     3.233272</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 -2.9452280 1.572155e-09          NA        NA           NA           NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 -2.7582652 3.419042e-08  2.18329030 1.0046458    0.1970856     4.169495</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 -4.9421779 1.600382e-15          NA        NA           NA           NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7 -3.2805083 1.848283e-08  2.78963664 1.0968142    0.6207590     4.958514</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8 -6.1523217 1.485763e-18          NA        NA           NA           NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 -0.6558685 1.093708e-03          NA        NA           NA           NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 -0.7699335 4.262148e-04 -0.09180645 0.6826279   -1.4394968     1.255884</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 -2.9452280 1.572155e-09          NA        NA           NA           NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 -1.5840393 1.528824e-05  1.40972034 0.9231362   -0.4138312     3.233272</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 -4.9421779 1.600382e-15          NA        NA           NA           NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 -2.7582652 3.419042e-08  2.18329030 1.0046458    0.1970856     4.169495</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7 -6.1523217 1.485763e-18          NA        NA           NA           NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8 -3.2805083 1.848283e-08  2.78963664 1.0968142    0.6207590     4.958514</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   contr_pval contr_relative_reduc conf_level alternative</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.89317724           0.05681725       0.95   two.sided</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2         NA                   NA       0.95   two.sided</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 0.12877446          -0.33156418       0.95   two.sided</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4         NA                   NA       0.95   two.sided</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 0.03144451          -0.34411712       0.95   two.sided</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6         NA                   NA       0.95   two.sided</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7 0.01208854          -0.36431429       0.95   two.sided</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8         NA                   NA       0.95   two.sided</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1         NA                   NA       0.95   two.sided</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 0.89317724           0.05681725       0.95   two.sided</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3         NA                   NA       0.95   two.sided</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 0.12877446          -0.33156418       0.95   two.sided</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5         NA                   NA       0.95   two.sided</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 0.03144451          -0.34411712       0.95   two.sided</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7         NA                   NA       0.95   two.sided</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8 0.01208854          -0.36431429       0.95   two.sided</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>
