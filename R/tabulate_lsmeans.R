@@ -65,10 +65,11 @@ tidy.tern_model <- function(x, ...) {
     merge(x = estimates, y = contrasts, by = by_cols, all = TRUE)
   }
 
-  names(df) <- sub("estimate", "est", names(df))
-  names(df) <- sub("lower_cl", "ci_lwr", names(df))
-  names(df) <- sub("upper_cl", "ci_upr", names(df))
-  names(df) <- sub("p_value", "pval", names(df))
+  stat_cols <- !names(df) %in% unlist(vars, use.names = FALSE)
+  names(df)[stat_cols] <- sub("estimate", "est", names(df)[stat_cols])
+  names(df)[stat_cols] <- sub("lower_cl", "ci_lwr", names(df)[stat_cols])
+  names(df)[stat_cols] <- sub("upper_cl", "ci_upr", names(df)[stat_cols])
+  names(df)[stat_cols] <- sub("p_value", "pval", names(df)[stat_cols])
 
   if (!is.null(vars$arm)) {
     df[[vars$arm]] <- factor(df[[vars$arm]], levels = levels(estimates[[vars$arm]]))
