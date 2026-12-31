@@ -9,8 +9,7 @@
 #' @param ... Additional arguments passed to [tern::a_coxph_pairwise()],
 #'   including `is_event`, `strata`, `control`, and formatting options.
 #'
-#' @return The list corresponding to [tern::s_coxph_pairwise] with formatted
-#'   [rtables::CellValue()].
+#' @return Please see [tern::a_coxph_pairwise()].
 #' @export
 #'
 #' @examples
