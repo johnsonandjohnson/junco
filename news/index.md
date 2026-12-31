@@ -13,6 +13,10 @@
 
 #### Added
 
+- Added
+  [`a_coxph_pairwise_j()`](https://johnsonandjohnson.github.io/junco/reference/a_coxph_pairwise_j.md)
+  for pairwise Cox analyses with a global reference column
+  ([\#566](https://github.com/johnsonandjohnson/junco/issues/566)).
 - Added `trim_levels` to
   [`s_proportion_factor()`](https://johnsonandjohnson.github.io/junco/reference/s_proportion_factor.md)
   to optionally drop unused factor levels

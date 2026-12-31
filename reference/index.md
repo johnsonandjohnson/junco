@@ -13,6 +13,9 @@ common table layouts.
   Analysis Function with Method Selection Based on the Mantel-Fleiss
   Criterion
 
+- [`a_coxph_pairwise_j()`](https://johnsonandjohnson.github.io/junco/reference/a_coxph_pairwise_j.md)
+  : Pairwise Cox proportional hazards analysis with a reference path
+
 - [`s_eair100_levii_j()`](https://johnsonandjohnson.github.io/junco/reference/a_eair100_j.md)
   [`a_eair100_j()`](https://johnsonandjohnson.github.io/junco/reference/a_eair100_j.md)
   : Exposure-Adjusted Incidence Rate
