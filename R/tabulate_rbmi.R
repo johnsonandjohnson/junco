@@ -27,10 +27,10 @@ NULL
 #'   currently ignored.
 #'
 #' @return
-#' * `tidy.pool()` returns a `data.frame` with one row per visit and treatment
-#'   group level, sorted by `visit`, `group`, `group_level_1`, and
-#'   `group_level_2` (with `NA` values placed last within each group). It
-#'   contains:
+#' * `tidy.pool()` returns a `data.frame` with one row per combination of
+#'   `visit`, `group`, `group_level_1`, and `group_level_2`, sorted by `visit`,
+#'   `group`, `group_level_1`, and `group_level_2` (with `NA` values placed last).
+#'   It contains:
 #'   * Grouping columns: `visit`, `group`, `group_level_1`, `group_level_2`.
 #'   * LS mean statistics: `lsm_est`, `lsm_se`, `lsm_ci_lwr`, `lsm_ci_upr`, `lsm_pval`.
 #'   * Contrast statistics: `contr_est`, `contr_se`, `contr_ci_lwr`, `contr_ci_upr`,

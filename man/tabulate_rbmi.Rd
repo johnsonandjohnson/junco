@@ -63,10 +63,10 @@ unmodified default behavior. Can be negative.}
 }
 \value{
 \itemize{
-\item \code{tidy.pool()} returns a \code{data.frame} with one row per visit and treatment
-group level, sorted by \code{visit}, \code{group}, \code{group_level_1}, and
-\code{group_level_2} (with \code{NA} values placed last within each group). It
-contains:
+\item \code{tidy.pool()} returns a \code{data.frame} with one row per combination of
+\code{visit}, \code{group}, \code{group_level_1}, and \code{group_level_2}, sorted by \code{visit},
+\code{group}, \code{group_level_1}, and \code{group_level_2} (with \code{NA} values placed last).
+It contains:
 \itemize{
 \item Grouping columns: \code{visit}, \code{group}, \code{group_level_1}, \code{group_level_2}.
 \item LS mean statistics: \code{lsm_est}, \code{lsm_se}, \code{lsm_ci_lwr}, \code{lsm_ci_upr}, \code{lsm_pval}.
