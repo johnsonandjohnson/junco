@@ -66,14 +66,14 @@ unmodified default behavior. Can be negative.}
 \item \code{tidy.pool()} returns a \code{data.frame} with one row per visit and treatment
 group level, containing:
 \itemize{
-\item Grouping columns: \code{visit}, \code{group}, \code{group_level_1}, \code{group_level_2}
-\item LS mean statistics: \code{est_lsm}, \code{se_lsm}, \code{lci_lsm}, \code{uci_lsm}, \code{pval_lsm}
-\item Contrast statistics: \code{est_contr}, \code{se_contr}, \code{lci_contr}, \code{uci_contr},
-\code{pval_contr}
-\item Derived statistics: \code{relative_reduc} (ratio of contrast estimate to
-reference LS mean estimate)
+\item Grouping columns: \code{visit}, \code{group}, \code{group_level_1}, \code{group_level_2}.
+\item LS mean statistics: \code{lsm_est}, \code{lsm_se}, \code{lsm_ci_lwr}, \code{lsm_ci_upr}, \code{lsm_pval}.
+\item Contrast statistics: \code{contr_est}, \code{contr_se}, \code{contr_ci_lwr}, \code{contr_ci_upr},
+\code{contr_pval}.
+\item Derived statistics: \code{contr_relative_reduc} (ratio of contrast estimate to
+reference LS mean estimate).
 \item Optional metadata columns (if requested via \code{metadata}): \code{conf_level},
-\code{alternative}, \code{pooling_method}, \code{rubin_df_method}, \code{N_imputed}
+\code{alternative}, \code{pooling_method}, \code{rubin_df_method}, \code{N_imputed}.
 }
 }
 
@@ -112,3 +112,52 @@ from a tidied RBMI results data frame.
 \item \code{a_rbmi_lsmeans()}: Formatted Analysis function which is used as \code{afun}.
 
 }}
+\examples{
+library(rbmi)
+
+dat <- expand_locf(
+  antidepressant_data,
+  PATIENT = levels(antidepressant_data$PATIENT),
+  VISIT = levels(antidepressant_data$VISIT),
+  vars = c("BASVAL", "THERAPY"),
+  group = c("PATIENT"),
+  order = c("PATIENT", "VISIT")
+)
+
+vars <- set_vars(
+  outcome = "CHANGE",
+  visit = "VISIT",
+  subjid = "PATIENT",
+  group = "THERAPY",
+  covariates = c("BASVAL*VISIT", "THERAPY*VISIT")
+)
+
+drawObj <- draws(
+  data = dat,
+  vars = vars,
+  method = method_approxbayes(),
+  quiet = TRUE
+)
+
+imputeObj <- impute(
+  drawObj,
+  references = c("DRUG" = "PLACEBO", "PLACEBO" = "PLACEBO")
+)
+
+anaObj <- analyse(
+  imputeObj,
+  vars = set_vars(
+    subjid = "PATIENT",
+    outcome = "CHANGE",
+    visit = "VISIT",
+    group = "THERAPY",
+    covariates = "BASVAL"
+  )
+)
+
+poolObj <- pool(anaObj)
+poolObj
+
+broom::tidy(poolObj)
+
+}
