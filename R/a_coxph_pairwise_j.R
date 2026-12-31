@@ -28,7 +28,8 @@
 #'     )
 #'   ) |>
 #'   build_table(adtte)
-a_coxph_pairwise_j <- function(df, .var, .df_row = NULL, ref_path, .spl_context, ...) {
+a_coxph_pairwise_j <- function(df, .var, .df_row = NULL, .spl_context, ref_path, ...) {
+  checkmate::assert_character(ref_path)
   ref <- get_ref_info(ref_path, .spl_context)
   tern::a_coxph_pairwise(
     df,
